@@ -8,11 +8,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #4fa8d8; min-height: 100vh; }
   .screen { min-height: 100vh; background: #4fa8d8; padding: 20px; }
-
-  .top-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; gap: 8px; flex-wrap: wrap;
-  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; flex-wrap: wrap; }
   .btn-login {
     background: rgba(255,255,255,0.25); color: #fff;
     border: 1px solid rgba(255,255,255,0.6); padding: 8px 16px;
@@ -26,14 +22,6 @@
   }
   .btn-orders:hover { background: #155a8a; }
   .btn-orders.visible { display: inline-block; }
-
-  .balance-oval {
-    background: #fff; color: #1e6fa8; border: 2px solid #1e6fa8;
-    padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 700;
-    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    transition: transform 0.1s, background 0.15s; margin: 0 auto;
-  }
-  .balance-oval:hover { transform: scale(1.05); background: #eaf4fb; }
 
   .sessions-box, .reviews-box {
     background: #1e6fa8; border-radius: 14px; padding: 24px;
@@ -82,13 +70,13 @@
     background: #fff; border-radius: 16px; padding: 28px;
     max-width: 480px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35);
   }
-
-.modal h3 { margin-bottom: 12px; color: #1e6fa8; font-size: 22px; }
+  .modal h3 { margin-bottom: 12px; color: #1e6fa8; font-size: 22px; }
   .modal p { margin-bottom: 10px; color: #333; line-height: 1.5; }
   .modal .meta { font-size: 14px; color: #666; margin-bottom: 6px; }
   .modal input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-  .btn-pay, .btn-accept { flex: 1; background: #1e6fa8; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
+
+.btn-pay, .btn-accept { flex: 1; background: #1e6fa8; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-pay:hover { background: #155a8a; }
   .btn-accept { background: #2e8b57; }
   .btn-accept:hover { background: #236b43; }
@@ -143,21 +131,6 @@
   .delete-btn { background: #d9534f; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
   .delete-btn:hover { background: #c9302c; }
 
-  .user-row {
-
-display: flex; justify-content: space-between; align-items: center;
-    background: #f4f8fb; border-left: 4px solid #1e6fa8;
-    border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;
-    gap: 10px; flex-wrap: wrap;
-  }
-  .user-row .info { font-size: 15px; color: #333; }
-  .user-row .info b { color: #1e6fa8; }
-  .user-row .actions { display: flex; gap: 6px; }
-  .btn-small { background: #1e6fa8; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
-  .btn-small:hover { background: #155a8a; }
-  .btn-small.minus { background: #d9534f; }
-  .btn-small.minus:hover { background: #c9302c; }
-
   .toast-container {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     z-index: 1000; display: flex; flex-direction: column; gap: 8px;
@@ -175,11 +148,10 @@ display: flex; justify-content: space-between; align-items: center;
 <div class="screen">
   <div class="top-bar">
     <button class="btn-login" id="loginBtn">Вход</button>
-    <div class="balance-oval" id="balanceOval">Баланс: 0 алмазов</div>
     <button class="btn-orders" id="ordersBtn">Заявки</button>
   </div>
 
-  <div class="sessions-box">
+<div class="sessions-box">
     <h2>Ближайшие сеансы</h2>
     <div id="sessionsList"></div>
   </div>
@@ -227,7 +199,6 @@ display: flex; justify-content: space-between; align-items: center;
     <div class="tabs">
       <button class="tab active" id="tabOrders" onclick="switchTab('orders')">Заявки</button>
       <button class="tab" id="tabSessions" onclick="switchTab('sessions')">Сеансы</button>
-      <button class="tab" id="tabUsers" onclick="switchTab('users')">Люди</button>
     </div>
     <div id="ordersTab" class="tab-content active"><div id="ordersList"></div></div>
     <div id="sessionsTab" class="tab-content">
@@ -236,17 +207,9 @@ display: flex; justify-content: space-between; align-items: center;
       <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
       <div class="form-group"><label>Цена</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
       <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
-
-<button class="btn-create" id="createSessionBtn">Создать сеанс</button>
+      <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
-    </div>
-    <div id="usersTab" class="tab-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span id="usersCount" style="color:#1e6fa8; font-weight:600;">Люди (0)</span>
-        <button class="btn-small" id="refreshUsersBtn">Обновить</button>
-      </div>
-      <div id="usersList"></div>
     </div>
     <button class="btn-close-orders" id="closeOrdersBtn">Закрыть</button>
   </div>
@@ -270,16 +233,13 @@ display: flex; justify-content: space-between; align-items: center;
 
 <script>
   const ADMIN_CODE = '22122014';
-  const STORE_KEY = 'teatrStore_v8';
-  const ID_KEY = 'teatrMyId_v8';
+  const STORE_KEY = 'teatrStore_v7';
 
   let currentSession = null;
   let currentOrder = null;
   let sessionsCache = [];
   let ordersCache = [];
   let reviewsCache = [];
-  let usersCache = {};
-  let myId = null;
   let isAdmin = false;
 
   function toast(msg) {
@@ -294,60 +254,31 @@ display: flex; justify-content: space-between; align-items: center;
   function loadStore() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
+
+if (raw) {
         const d = JSON.parse(raw);
         return {
-          users: d.users || {},
           sessions: Array.isArray(d.sessions) ? d.sessions : [],
           orders: Array.isArray(d.orders) ? d.orders : [],
           reviews: Array.isArray(d.reviews) ? d.reviews : []
         };
       }
     } catch (e) {}
-    return { users: {}, sessions: [], orders: [], reviews: [] };
+    return { sessions: [], orders: [], reviews: [] };
   }
   function saveStore(data) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
 
-  function initMyId() {
-    let id = null;
-    try { id = localStorage.getItem(ID_KEY); } catch(e) {}
-    if (!id) {
-      id = 'user_' + Math.random().toString(36).slice(2, 8).toUpperCase();
-      try { localStorage.setItem(ID_KEY, id); } catch(e) {}
-    }
-    myId = id;
-    const data = loadStore();
-    if (!data.users[myId]) {
-      data.users[myId] = { name: myId, balance: 0 };
-      saveStore(data);
-    }
-  }
-
-  function getMe() {
-    const data = loadStore();
-    return data.users[myId] || { name: myId, balance: 0 };
-  }
-
-  function renderBalance() {
-    const me = getMe();
-    const el = document.getElementById('balanceOval');
-    if (el) el.textContent = 'Баланс: ' + (me.balance || 0) + ' алмазов';
-  }
-
   function loadAll() {
     const data = loadStore();
-    usersCache = data.users;
     sessionsCache = data.sessions.slice();
     ordersCache = data.orders.slice();
     reviewsCache = data.reviews.slice();
-    renderBalance();
     renderSessions();
     renderReviews();
     renderOrders();
     renderSessionsAdmin();
-    renderUsers();
   }
 
   function renderSessions() {
@@ -367,7 +298,7 @@ display: flex; justify-content: space-between; align-items: center;
     });
   }
 
-function renderReviews() {
+  function renderReviews() {
     const list = document.getElementById('reviewsList');
     if (!list) return;
     list.innerHTML = '';
@@ -423,34 +354,21 @@ function renderReviews() {
     const count = parseInt(document.getElementById('ticketCount').value, 10);
     if (!name) { toast('Введите ваше имя'); return; }
     if (!count || count < 1) { toast('Введите количество билетов'); return; }
-
-    const priceNumber = parseInt(String(currentSession.price).replace(/[^0-9]/g, ''), 10) || 0;
-    const total = priceNumber * count;
-
     const data = loadStore();
-    const me = data.users[myId];
-    if (!me) { toast('Ошибка пользователя'); return; }
-    if ((me.balance || 0) < total) {
-      toast('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (me.balance || 0));
-      return;
-    }
-    me.balance -= total;
     data.orders.push({
       id: Date.now(), buyer: name,
       sessionName: currentSession.name, sessionDate: currentSession.date,
-      count: count, total: total, status: 'pending',
+      count: count, status: 'pending',
       createdAt: new Date().toLocaleString('ru-RU')
     });
     saveStore(data);
     ordersCache = data.orders.slice();
-    usersCache = data.users;
-    renderBalance();
     renderOrders();
-    toast('Заявка отправлена! Списано ' + total + ' алмазов.');
+    toast('Заявка отправлена!');
     closeSessionModal();
   }
 
-  function openLogin() {
+function openLogin() {
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('loginModal').classList.add('active');
   }
@@ -476,7 +394,7 @@ function renderReviews() {
     closeOrders();
   }
 
-function openOrders() {
+  function openOrders() {
     loadAll();
     switchTab('orders');
     document.getElementById('ordersOverlay').classList.add('active');
@@ -486,11 +404,8 @@ function openOrders() {
   function switchTab(tab) {
     document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
     document.getElementById('tabSessions').classList.toggle('active', tab === 'sessions');
-    document.getElementById('tabUsers').classList.toggle('active', tab === 'users');
     document.getElementById('ordersTab').classList.toggle('active', tab === 'orders');
     document.getElementById('sessionsTab').classList.toggle('active', tab === 'sessions');
-    document.getElementById('usersTab').classList.toggle('active', tab === 'users');
-    if (tab === 'users') loadAll();
   }
 
   function renderSessionsAdmin() {
@@ -513,12 +428,12 @@ function openOrders() {
     const price = document.getElementById('newSessionPrice').value.trim();
     const desc = document.getElementById('newSessionDesc').value.trim();
     if (!name  !date  !price) { toast('Заполните название, дату и цену'); return; }
-
-    const data = loadStore();
-    data.sessions.push({
+    const newSession = {
       id: Date.now(), name: name, date: date, price: price,
       desc: desc || 'Описание не указано.'
-    });
+    };
+    const data = loadStore();
+    data.sessions.push(newSession);
     saveStore(data);
 
     sessionsCache = data.sessions.slice();
@@ -548,7 +463,8 @@ function openOrders() {
     if (!list) return;
     list.innerHTML = '';
     if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
-    ordersCache.slice().reverse().forEach(function(o) {
+
+ordersCache.slice().reverse().forEach(function(o) {
       const card = document.createElement('div');
       let cls = 'order-card';
       let statusText = 'Ожидает решения';
@@ -562,7 +478,7 @@ function openOrders() {
     });
   }
 
-function openOrderModal(order) {
+  function openOrderModal(order) {
     currentOrder = order;
     document.getElementById('orderModalTitle').textContent = 'Заявка от ' + order.buyer;
     document.getElementById('orderModalInfo').innerHTML = '<b>Сеанс:</b> ' + order.sessionName + '<br><b>Дата:</b> ' + order.sessionDate + '<br><b>Билетов:</b> ' + order.count + '<br><b>Статус:</b> ' + (order.status === 'accepted' ? 'Принята' : order.status === 'rejected' ? 'Отклонена' : 'Ожидает решения');
@@ -582,53 +498,7 @@ function openOrderModal(order) {
     closeOrderModal();
   }
 
-  function renderUsers() {
-    const list = document.getElementById('usersList');
-    const countEl = document.getElementById('usersCount');
-    if (!list) return;
-    list.innerHTML = '';
-    const keys = Object.keys(usersCache);
-    if (countEl) countEl.textContent = 'Люди (' + keys.length + ')';
-    if (keys.length === 0) { list.innerHTML = '<div class="empty">Пользователей пока нет</div>'; return; }
-    keys.forEach(function(k) {
-      const u = usersCache[k];
-      const row = document.createElement('div');
-      row.className = 'user-row';
-      let actionsHtml = '';
-      if (isAdmin) {
-        actionsHtml = '<div class="actions"><button class="btn-small add">+ Алмазы</button><button class="btn-small minus">− Забрать</button></div>';
-      }
-      row.innerHTML = '<div class="info"><b>' + (u.name  k) + '</b><br>Баланс: ' + (u.balance  0) + ' алмазов</div>' + actionsHtml;
-      if (isAdmin) {
-        row.querySelector('.add').onclick = function() { changeBalance(k, 1); };
-        row.querySelector('.minus').onclick = function() { changeBalance(k, -1); };
-      }
-      list.appendChild(row);
-    });
-  }
-
-  function changeBalance(userKey, sign) {
-    if (!isAdmin) { toast('Только администратор может менять баланс'); return; }
-    const u = usersCache[userKey];
-    if (!u) return;
-    const valStr = prompt((sign > 0 ? 'Сколько положить алмазов для ' : 'Сколько забрать алмазов у ') + (u.name || userKey) + '?', '10');
-    if (valStr === null) return;
-    const val = parseInt(valStr, 10);
-    if (!val || val < 1) { toast('Введите число больше 0'); return; }
-    const data = loadStore();
-    if (!data.users[userKey]) { toast('Пользователь не найден'); return; }
-    let newBal = (data.users[userKey].balance || 0) + sign * val;
-    if (newBal < 0) newBal = 0;
-    data.users[userKey].balance = newBal;
-    saveStore(data);
-    usersCache = data.users;
-    renderUsers();
-    renderBalance();
-    toast('Баланс обновлён');
-  }
-
   window.addEventListener('DOMContentLoaded', function() {
-    initMyId();
     loadAll();
 
     document.getElementById('loginBtn').onclick = function() {
@@ -638,11 +508,6 @@ function openOrderModal(order) {
     document.getElementById('cancelLoginBtn').onclick = closeLogin;
     document.getElementById('loginSubmitBtn').onclick = tryLogin;
 
-    document.getElementById('balanceOval').onclick = function() {
-      const me = getMe();
-      toast('Ваш баланс: ' + (me.balance || 0) + ' алмазов. Пополнить может только администратор.');
-    };
-
     document.getElementById('ordersBtn').onclick = openOrders;
     document.getElementById('closeOrdersBtn').onclick = closeOrders;
     document.getElementById('createSessionBtn').onclick = createSession;
@@ -650,12 +515,11 @@ function openOrderModal(order) {
     document.getElementById('cancelSessionBtn').onclick = closeSessionModal;
     document.getElementById('payBtn').onclick = payTicket;
 
-document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
+    document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
     document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
     document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
 
     document.getElementById('sendReviewBtn').onclick = sendReview;
-    document.getElementById('refreshUsersBtn').onclick = function() { loadAll(); toast('Список обновлён'); };
   });
 </script>
 
