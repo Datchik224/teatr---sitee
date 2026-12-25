@@ -8,21 +8,15 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #4fa8d8; min-height: 100vh; }
   .screen { min-height: 100vh; background: #4fa8d8; padding: 20px; }
-
-  .top-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; gap: 8px; flex-wrap: wrap;
-  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; flex-wrap: wrap; }
   .top-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .top-right { display: flex; gap: 8px; align-items: center; }
-
   .btn-login, .btn-reg, .btn-user, .btn-logout {
     background: rgba(255,255,255,0.25); color: #fff;
     border: 1px solid rgba(255,255,255,0.6); padding: 8px 16px;
     border-radius: 8px; cursor: pointer; font-size: 14px;
   }
   .btn-login:hover, .btn-reg:hover, .btn-user:hover, .btn-logout:hover { background: rgba(255,255,255,0.4); }
-
   .btn-orders {
     display: none; background: #1e6fa8; color: #fff;
     border: 1px solid rgba(255,255,255,0.6); padding: 8px 16px;
@@ -30,7 +24,6 @@
   }
   .btn-orders:hover { background: #155a8a; }
   .btn-orders.visible { display: inline-block; }
-
   .balance-oval {
     background: #fff; color: #1e6fa8; border: 2px solid #1e6fa8;
     padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 700;
@@ -38,14 +31,12 @@
     transition: transform 0.1s, background 0.15s; margin: 0 auto;
   }
   .balance-oval:hover { transform: scale(1.05); background: #eaf4fb; }
-
   .sessions-box, .reviews-box {
     background: #1e6fa8; border-radius: 14px; padding: 24px;
     color: #fff; max-width: 700px; margin: 0 auto 20px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.2);
   }
   .sessions-box h2, .reviews-box h2 { margin-bottom: 18px; font-size: 22px; text-align: center; }
-
   .session-item {
     background: rgba(255,255,255,0.15); border-radius: 10px;
     padding: 16px 20px; margin-bottom: 12px; cursor: pointer;
@@ -57,7 +48,6 @@
   .session-item .date { font-size: 14px; opacity: 0.85; margin-top: 4px; }
   .session-item .price { font-size: 18px; font-weight: 700; }
   .empty-sessions, .empty-reviews { color: rgba(255,255,255,0.8); text-align: center; padding: 20px; }
-
   .review-form input, .review-form textarea {
     width: 100%; padding: 12px; margin-bottom: 10px;
     border: 1px solid rgba(255,255,255,0.4); border-radius: 8px;
@@ -71,98 +61,44 @@
     cursor: pointer; width: 100%; margin-bottom: 18px;
   }
   .btn-review:hover { background: #3a90bd; }
-  .review-item {
-    background: rgba(255,255,255,0.15); border-radius: 10px;
-    padding: 14px 16px; margin-bottom: 10px;
-  }
+  .review-item { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
   .review-item .author { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .review-item .text { font-size: 15px; opacity: 0.95; line-height: 1.4; }
   .review-item .time { font-size: 12px; opacity: 0.7; margin-top: 6px; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; z-index: 100; padding: 20px; }
 
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.55); align-items: center;
-    justify-content: center; z-index: 100; padding: 20px;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal {
-    background: #fff; border-radius: 16px; padding: 28px;
-    max-width: 480px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35);
-  }
-  .modal h3 { margin-bottom: 12px; color:
-
-#1e6fa8; font-size: 22px; }
+.modal-overlay.active { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35); }
+  .modal h3 { margin-bottom: 12px; color: #1e6fa8; font-size: 22px; }
   .modal p { margin-bottom: 10px; color: #333; line-height: 1.5; }
   .modal .meta { font-size: 14px; color: #666; margin-bottom: 6px; }
-  .modal input {
-    width: 100%; padding: 12px; margin: 8px 0;
-    border: 1px solid #ccc; border-radius: 8px; font-size: 16px;
-  }
+  .modal input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-  .btn-pay, .btn-accept {
-    flex: 1; background: #1e6fa8; color: #fff; border: none;
-    padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer;
-  }
+  .btn-pay, .btn-accept { flex: 1; background: #1e6fa8; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-pay:hover { background: #155a8a; }
   .btn-accept { background: #2e8b57; }
   .btn-accept:hover { background: #236b43; }
-  .btn-reject {
-    flex: 1; background: #d9534f; color: #fff; border: none;
-    padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer;
-  }
+  .btn-reject { flex: 1; background: #d9534f; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-reject:hover { background: #c9302c; }
-  .btn-cancel {
-    flex: 1; background: #e0e0e0; color: #333; border: none;
-    padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer;
-  }
+  .btn-cancel { flex: 1; background: #e0e0e0; color: #333; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-cancel:hover { background: #ccc; }
-
-  .orders-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.65); align-items: center;
-    justify-content: center; z-index: 200; padding: 20px;
-  }
+  .orders-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; z-index: 200; padding: 20px; }
   .orders-overlay.active { display: flex; }
-  .orders-panel {
-    background: #fff; border-radius: 16px; padding: 28px;
-    max-width: 700px; width: 100%; max-height: 85vh;
-    overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,0.4);
-  }
+  .orders-panel { background: #fff; border-radius: 16px; padding: 28px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
   .orders-panel h2 { color: #1e6fa8; margin-bottom: 18px; }
   .orders-panel h3 { color: #1e6fa8; margin: 24px 0 12px; font-size: 18px; }
-
-  .tabs {
-    display: flex; gap: 8px; margin-bottom: 18px;
-    border-bottom: 2px solid #e0e0e0;
-  }
-  .tab {
-    padding: 10px 18px; cursor: pointer; border: none;
-    background: none; font-size: 16px; color: #888;
-    border-bottom: 3px solid transparent; margin-bottom: -2px;
-  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #e0e0e0; }
+  .tab { padding: 10px 18px; cursor: pointer; border: none; background: none; font-size: 16px; color: #888; border-bottom: 3px solid transparent; margin-bottom: -2px; }
   .tab.active { color: #1e6fa8; border-bottom-color: #1e6fa8; font-weight: 600; }
   .tab-content { display: none; }
   .tab-content.active { display: block; }
-
   .form-group { margin-bottom: 14px; }
   .form-group label { display: block; font-size: 14px; color: #555; margin-bottom: 6px; font-weight: 600; }
-  .form-group input, .form-group textarea {
-    width: 100%; padding: 12px; border: 1px solid #ccc;
-    border-radius: 8px; font-size: 16px; font-family: inherit;
-  }
+  .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
   .form-group textarea { resize: vertical; min-height: 70px; }
-  .btn-create {
-    background: #1e6fa8; color: #fff; border: none;
-    padding: 12px 24px; border-radius: 10px; font-size: 16px;
-    cursor: pointer; width: 100%; margin-bottom: 10px;
-  }
+  .btn-create { background: #1e6fa8; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; width: 100%; margin-bottom: 10px; }
   .btn-create:hover { background: #155a8a; }
-
-  .order-card {
-    background: #f4f8fb; border-left: 4px solid #1e6fa8;
-    border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
-    cursor: pointer; transition: background 0.15s;
-  }
+  .order-card { background: #f4f8fb; border-left: 4px solid #1e6fa8; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; transition: background 0.15s; }
   .order-card:hover { background: #e6f0f8; }
   .order-card.accepted { border-left-color: #2e8b57; }
   .order-card.rejected { border-left-color: #d9534f; }
@@ -172,34 +108,16 @@
   .order-card .status.accepted { color: #2e8b57; font-weight: 600; }
   .order-card .status.rejected { color: #d9534f; font-weight: 600; }
   .empty { color: #888; text-align: center; padding: 20px; }
-  .btn-close-orders {
-    background: #1e6fa8; color: #fff; border: none;
-    padding: 12px 24px; border-radius: 10px; font-size: 16px;
-    cursor: pointer; margin-top: 16px; width: 100%;
-  }
+  .btn-close-orders { background: #1e6fa8; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 16px; width: 100%; }
   .btn-close-orders:hover { background: #155a8a; }
-  .delete-btn {
-    background: #d9534f; color: #fff; border: none;
-    padding: 6px 12px; border-radius: 6px; font-size: 13px;
-    cursor: pointer; margin-top: 8px;
-  }
-  .delete-btn:hover { background: #c9302c; }
+  .delete-btn { background: #d9534f; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
 
-  .user-row {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #f4f8fb; border-left: 4px solid #1e6fa8;
-    border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;
-    gap: 10px; flex-wrap:
-
-wrap;
-  }
+.delete-btn:hover { background: #c9302c; }
+  .user-row { display: flex; justify-content: space-between; align-items: center; background: #f4f8fb; border-left: 4px solid #1e6fa8; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
   .user-row .info { font-size: 15px; color: #333; }
   .user-row .info b { color: #1e6fa8; }
   .user-row .actions { display: flex; gap: 6px; }
-  .btn-small {
-    background: #1e6fa8; color: #fff; border: none;
-    padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
-  }
+  .btn-small { background: #1e6fa8; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
   .btn-small:hover { background: #155a8a; }
   .btn-small.minus { background: #d9534f; }
   .btn-small.minus:hover { background: #c9302c; }
@@ -237,7 +155,6 @@ wrap;
   </div>
 </div>
 
-<!-- МОДАЛКА СЕАНСА -->
 <div id="sessionModal" class="modal-overlay">
   <div class="modal">
     <h3 id="modalTitle"></h3>
@@ -253,11 +170,10 @@ wrap;
   </div>
 </div>
 
-<!-- МОДАЛКА ПОПОЛНЕНИЯ БАЛАНСА -->
 <div id="balanceModal" class="modal-overlay">
   <div class="modal">
     <h3>Пополнить баланс</h3>
-    <p>Введите количество алмазов, на которое хотите пополнить баланс.</p>
+    <p>Введите количество алмазов.</p>
     <input type="number" id="balanceInput" placeholder="Например: 500" min="1" />
     <div class="modal-actions">
       <button class="btn-cancel" id="cancelBalanceBtn">Отмена</button>
@@ -266,7 +182,6 @@ wrap;
   </div>
 </div>
 
-<!-- ОКНО ВХОДА / РЕГИСТРАЦИИ -->
 <div id="authModal" class="modal-overlay">
   <div class="modal">
     <h3 id="authTitle">Вход</h3>
@@ -285,46 +200,26 @@ wrap;
   </div>
 </div>
 
-<!-- ПАНЕЛЬ АДМИНА -->
 <div id="ordersOverlay" class="orders-overlay">
   <div class="orders-panel">
     <h2>Меню администратора</h2>
-
     <div class="tabs">
       <button class="tab active" id="tabOrders" onclick="switchTab('orders')">Заявки</button>
       <button class="tab" id="tabSessions" onclick="switchTab('sessions')">Сеансы</button>
-      <button class="tab" id="tabUsers" onclick="switchTab('users')">Люди</button>
-    </div>
 
-    <div id="ordersTab" class="tab-content active">
-      <div id="ordersList"></div>
+<button class="tab" id="tabUsers" onclick="switchTab('users')">Люди</button>
     </div>
-
+    <div id="ordersTab" class="tab-content active"><div id="ordersList"></div></div>
     <div id="sessionsTab" class="tab-content">
       <h3>Создать сеанс</h3>
-      <div class="form-group">
-        <label>Название</label>
-        <input type="text" id="new
-
-SessionName" placeholder="Например: Спектакль «Гамлет»" />
-      </div>
-      <div class="form-group">
-        <label>Дата и время</label>
-        <input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" />
-      </div>
-      <div class="form-group">
-        <label>Цена (в алмазах)</label>
-        <input type="text" id="newSessionPrice" placeholder="Например: 50" />
-      </div>
-      <div class="form-group">
-        <label>Описание</label>
-        <textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea>
-      </div>
+      <div class="form-group"><label>Название</label><input type="text" id="newSessionName" placeholder="Например: Спектакль «Гамлет»" /></div>
+      <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
+      <div class="form-group"><label>Цена (в алмазах)</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
+      <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
       <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
     </div>
-
     <div id="usersTab" class="tab-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span id="usersCount" style="color:#1e6fa8; font-weight:600;">Люди (0)</span>
@@ -332,12 +227,10 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
       </div>
       <div id="usersList"></div>
     </div>
-
     <button class="btn-close-orders" id="closeOrdersBtn">Закрыть</button>
   </div>
 </div>
 
-<!-- МОДАЛКА ЗАЯВКИ -->
 <div id="orderModal" class="modal-overlay">
   <div class="modal">
     <h3 id="orderModalTitle">Заявка</h3>
@@ -348,18 +241,6 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
     </div>
     <div class="modal-actions" style="margin-top:10px;">
       <button class="btn-cancel" id="closeOrderModalBtn">Закрыть</button>
-    </div>
-  </div>
-</div>
-
-<!-- ПОДТВЕРЖДЕНИЕ ВЫХОДА АДМИНА -->
-<div id="logoutModal" class="modal-overlay">
-  <div class="modal">
-    <h3>Точно выйти?</h3>
-    <p>Вы выйдете из админ-панели. Чтобы снова войти, понадобится код.</p>
-    <div class="modal-actions">
-      <button class="btn-cancel" id="logoutNoBtn">Нет, вернуться</button>
-      <button class="btn-pay" id="logoutYesBtn">Да, выйти</button>
     </div>
   </div>
 </div>
@@ -376,16 +257,9 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
   let usersCache = {};
   let currentUser = null;
 
-  // ==== ХРАНЕНИЕ ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ ====
-  function saveUserSession(loginKey) {
-    try { localStorage.setItem('theaterCurrentUser', loginKey); } catch(e) {}
-  }
-  function getUserSession() {
-    try { return localStorage.getItem('theaterCurrentUser'); } catch(e) { return null; }
-  }
-  function clearUserSession() {
-    try { localStorage.removeItem('theaterCurrentUser'); } catch(e) {}
-  }
+  function saveUserSession(userKey) { try { localStorage.setItem('theaterCurrentUser', userKey); } catch(e) {} }
+  function getUserSession() { try { return localStorage.getItem('theaterCurrentUser'); } catch(e) { return null; } }
+  function clearUserSession() { try { localStorage.removeItem('theaterCurrentUser'); } catch(e) {} }
 
   async function dbGet(path) {
     try {
@@ -394,14 +268,21 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
       return await r.json();
     } catch (e) { return null; }
   }
+
+  // Возвращает { ok: true/false, status, text }
   async function dbSet(path, val) {
     try {
-      await fetch(DB_URL + '/' + path + '.json', {
+      const r = await fetch(DB_URL + '/' + path + '.json', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(val)
       });
-    } catch (e) {}
+      const text = await r.text();
+      if (!r.ok) return { ok: false, status: r.status, text: text };
+      return { ok: true, status: r.status, text: text };
+    } catch (e) {
+      return { ok: false, status: 0, text: String(e) };
+    }
   }
 
   function objToArr(obj) {
@@ -409,7 +290,6 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
     return Object.keys(obj).map(k => Object.assign({ _key: k }, obj[k]));
   }
 
-  // ==== ВХОД / РЕГИСТРАЦИЯ ====
   let authMode = 'login';
 
   function openAuth(mode) {
@@ -418,18 +298,13 @@ SessionName" placeholder="Например: Спектакль «Гамлет»"
     document.getElementById('submitAuthBtn').textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
     document.getElementById('switchAuthLink').textContent = authMode === 'register' ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
 
-    document.getElementById('adminCodeWrap').style.display = (authMode === 'login') ? 'block' : 'none';
-
+document.getElementById('adminCodeWrap').style.display = (authMode === 'login') ? 'block' : 'none';
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('authLogin').value = '';
-    document.getElemen
-
-tById('authPassword').value = '';
+    document.getElementById('authPassword').value = '';
     document.getElementById('authModal').classList.add('active');
   }
-  function closeAuth() {
-    document.getElementById('authModal').classList.remove('active');
-  }
+  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
 
   async function submitAuth() {
     const code = document.getElementById('adminCodeInput').value.trim();
@@ -450,12 +325,16 @@ tById('authPassword').value = '';
     if (!login || !password) { alert('Введите никнейм и пароль'); return; }
 
     const userKey = login.toLowerCase();
-    const existing = await dbGet('users/' + userKey);
+    const existing = await dbGet('users/' + encodeURIComponent(userKey));
 
     if (authMode === 'register') {
       if (existing) { alert('Такой никнейм уже занят'); return; }
       const newUser = { login: login, password: password, balance: 0 };
-      await dbSet('users/' + userKey, newUser);
+      const res = await dbSet('users/' + encodeURIComponent(userKey), newUser);
+      if (!res.ok) {
+        alert('Ошибка сохранения (код ' + res.status + '). ' + res.text);
+        return;
+      }
       currentUser = Object.assign({ _key: userKey }, newUser);
       saveUserSession(userKey);
       closeAuth();
@@ -487,7 +366,6 @@ tById('authPassword').value = '';
     const userBtn = document.getElementById('userBtn');
     const userLogoutBtn = document.getElementById('userLogoutBtn');
     const balanceOval = document.getElementById('balanceOval');
-
     if (currentUser) {
       loginBtn.style.display = 'none';
       registerBtn.style.display = 'none';
@@ -504,7 +382,6 @@ tById('authPassword').value = '';
     }
   }
 
-  // ==== ЗАГРУЗКА ВСЕХ ДАННЫХ ====
   async function loadAll() {
     const [sessObj, ordObj, revObj, usersObj] = await Promise.all([
       dbGet('sessions'),
@@ -520,15 +397,9 @@ tById('authPassword').value = '';
     const savedKey = getUserSession();
     if (savedKey) {
       const u = usersCache[savedKey];
-      if (u) {
-        currentUser = Object.assign({ _key: savedKey }, u);
-      } else {
-        currentUser = null;
-        clearUserSession();
-      }
-    } else {
-      currentUser = null;
-    }
+      if (u) currentUser = Object.assign({ _key: savedKey }, u);
+      else { currentUser = null; clearUserSession(); }
+    } else currentUser = null;
     updateUserUI();
 
     renderSessions();
@@ -538,8 +409,7 @@ tById('authPassword').value = '';
     renderUsers();
   }
 
-  // ==== ГЛАВНЫЙ ЭКРАН ====
-  function renderSessions() {
+function renderSessions() {
     const list = document.getElementById('sessionsList');
     if (!list) return;
     list.innerHTML = '';
@@ -550,9 +420,7 @@ tById('authPassword').value = '';
     sessionsCache.forEach(function(s) {
       const div = document.createElement('div');
       div.className = 'session-item';
-      div.innerHTML = '<div><div cla
-
-ss="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + ' алм.</div>';
+      div.innerHTML = '<div><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + ' алм.</div>';
       div.onclick = function() { openSessionModal(s); };
       list.appendChild(div);
     });
@@ -604,31 +472,21 @@ ss="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div c
 
   async function payTicket() {
     if (!currentUser) { alert('Сначала войдите или зарегистрируйтесь'); return; }
-
     const count = parseInt(document.getElementById('ticketCount').value, 10);
     if (!count || count < 1) { alert('Введите количество билетов'); return; }
-
     const priceNumber = parseInt(String(currentSession.price).replace(/[^0-9]/g, ''), 10) || 0;
     const total = priceNumber * count;
-
     if ((currentUser.balance || 0) < total) {
       alert('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (currentUser.balance || 0));
       return;
     }
-
     currentUser.balance -= total;
-    await dbSet('users/' + currentUser._key + '/balance', currentUser.balance);
+    await dbSet('users/' + encodeURIComponent(currentUser._key) + '/balance', currentUser.balance);
     updateUserUI();
-
     const order = {
-      id: Date.now(),
-      buyer: currentUser.login,
-      sessionName: currentSession.name,
-      sessionDate: currentSession.date,
-      count: count,
-      total: total,
-      status: 'pending',
-      createdAt: new Date().toLocaleString('ru-RU')
+      id: Date.now(), buyer: currentUser.login, sessionName: currentSession.name,
+      sessionDate: currentSession.date, count: count, total: total,
+      status: 'pending', createdAt: new Date().toLocaleString('ru-RU')
     };
     await dbSet('orders/' + order.id, order);
     alert('Заявка отправлена! Списано ' + total + ' алмазов.');
@@ -637,36 +495,27 @@ ss="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div c
   }
 
   function openBalanceModal() {
-    if (!currentUser) { alert('Сначала войдите или зарегистрируйтесь'); openAuth('login'); return; }
+
+if (!currentUser) { alert('Сначала войдите или зарегистрируйтесь'); openAuth('login'); return; }
     document.getElementById('balanceInput').value = '';
     document.getElementById('balanceModal').classList.add('active');
   }
-  function closeBalanceModal() {
-    document.getElementById('balanceModal').classList.remove('active');
-  }
+  function closeBalanceModal() { document.getElementById('balanceModal').classList.remove('active'); }
   async function confirmBalance() {
     if (!currentUser) return;
     const val = parseInt(document.getElementById('balanceInput').value, 10);
     if (!val || val < 1) { alert('Введите количество больше 0'); return; }
     currentUser.balance = (currentUser.balance || 0) + val;
-    await dbSet('users/' + currentUser._key + '/balance', currentUser.balance);
+    await dbSet('users/' + encodeURIComponent(currentUser._key) + '/balance', currentUser.balance);
     updateUserUI();
     closeBalanceModal();
-    ale
-
-rt('Баланс пополнен на ' + val + ' алмазов');
+    alert('Баланс пополнен на ' + val + ' алмазов');
   }
 
-  // ==== АДМИН ====
   async function openOrders() {
-    try {
-      // Принудительно обновляем данные с сервера перед показом
-      await loadAll();
-      switchTab('orders');
-      document.getElementById('ordersOverlay').classList.add('active');
-    } catch (e) {
-      alert('Ошибка открытия панели: ' + e.message);
-    }
+    await loadAll();
+    switchTab('orders');
+    document.getElementById('ordersOverlay').classList.add('active');
   }
   function closeOrders() { document.getElementById('ordersOverlay').classList.remove('active'); }
 
@@ -677,25 +526,19 @@ rt('Баланс пополнен на ' + val + ' алмазов');
     document.getElementById('ordersTab').classList.toggle('active', tab === 'orders');
     document.getElementById('sessionsTab').classList.toggle('active', tab === 'sessions');
     document.getElementById('usersTab').classList.toggle('active', tab === 'users');
-    if (tab === 'users') loadAll(); // при открытии вкладки "Люди" обновляем
+    if (tab === 'users') loadAll();
   }
 
   function renderSessionsAdmin() {
     const list = document.getElementById('sessionsAdminList');
     if (!list) return;
     list.innerHTML = '';
-    if (sessionsCache.length === 0) {
-      list.innerHTML = '<div class="empty">Сеансов пока нет</div>';
-      return;
-    }
+    if (sessionsCache.length === 0) { list.innerHTML = '<div class="empty">Сеансов пока нет</div>'; return; }
     sessionsCache.forEach(function(s) {
       const card = document.createElement('div');
       card.className = 'order-card';
       card.innerHTML = '<div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + ' алмазов</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="delete-btn">Удалить</button>';
-      card.querySelector('.delete-btn').onclick = function(ev) {
-        ev.stopPropagation();
-        deleteSession(s._key);
-      };
+      card.querySelector('.delete-btn').onclick = function(ev) { ev.stopPropagation(); deleteSession(s._key); };
       list.appendChild(card);
     });
   }
@@ -713,7 +556,7 @@ rt('Баланс пополнен на ' + val + ' алмазов');
     document.getElementById('newSessionPrice').value = '';
     document.getElementById('newSessionDesc').value = '';
     await loadAll();
-    alert('Сеанс создан и появился на главном экране!');
+    alert('Сеанс создан!');
   }
 
   async function deleteSession(key) {
@@ -726,22 +569,18 @@ rt('Баланс пополнен на ' + val + ' алмазов');
     const list = document.getElementById('ordersList');
     if (!list) return;
     list.innerHTML = '';
-    if (ordersCache.length === 0) {
-      list.innerHTML = '<div class="empty">Заявок пока нет</div>';
-      return;
-    }
+    if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
     ordersCache.slice().reverse().forEach(function(o) {
       const card = document.createElement('div');
-      let cls = 'order-card';
+
+let cls = 'order-card';
       let statusText = 'Ожидает решения';
       let statusCls = 'status';
       if (o.status === 'accepted') { cls += ' accepted'; statusText = 'Принята'; statusCls = 'status accepted'; }
       if (o.status === 'rejected') { cls += ' rejected'; statusText = 'Отклонена'; statusCls = 'status rejected'; }
       card.className = cls;
       card.innerHTML = '<div class="row"><b>Имя:</b> ' + o.buyer + '</div><div class="row"><b>Сеанс:</b> ' + o.sessionName + ' (' + o.sessionDate + ')</div><div class="row"><b>Билетов:</b> ' + o.count + '</div><div class="row"><b>Сумма:</b> ' + (o.total !== undefined ? o.total : '—') + ' алм.</div><div class="' + statusCls + '">' + statusText + ' • ' + o.createdAt + '</div>';
-      card.onc
-
-lick = function() { openOrderModal(o); };
+      card.onclick = function() { openOrderModal(o); };
       list.appendChild(card);
     });
   }
@@ -761,7 +600,6 @@ lick = function() { openOrderModal(o); };
     await loadAll();
   }
 
-  // ==== ЛЮДИ ====
   function renderUsers() {
     const list = document.getElementById('usersList');
     const countEl = document.getElementById('usersCount');
@@ -769,20 +607,12 @@ lick = function() { openOrderModal(o); };
     list.innerHTML = '';
     const keys = Object.keys(usersCache);
     if (countEl) countEl.textContent = 'Люди (' + keys.length + ')';
-    if (keys.length === 0) {
-      list.innerHTML = '<div class="empty">Пользователей пока нет</div>';
-      return;
-    }
+    if (keys.length === 0) { list.innerHTML = '<div class="empty">Пользователей пока нет</div>'; return; }
     keys.forEach(function(k) {
       const u = usersCache[k];
       const row = document.createElement('div');
       row.className = 'user-row';
-      row.innerHTML =
-        '<div class="info"><b>' + u.login + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов</div>' +
-        '<div class="actions">' +
-          '<button class="btn-small add">+ Алмазы</button>' +
-          '<button class="btn-small minus">− Забрать</button>' +
-        '</div>';
+      row.innerHTML = '<div class="info"><b>' + u.login + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов</div><div class="actions"><button class="btn-small add">+ Алмазы</button><button class="btn-small minus">− Забрать</button></div>';
       row.querySelector('.add').onclick = function() { changeBalance(k, 1); };
       row.querySelector('.minus').onclick = function() { changeBalance(k, -1); };
       list.appendChild(row);
@@ -796,14 +626,12 @@ lick = function() { openOrderModal(o); };
     if (valStr === null) return;
     const val = parseInt(valStr, 10);
     if (!val || val < 1) { alert('Введите число больше 0'); return; }
-
     let newBal = (u.balance || 0) + sign * val;
     if (newBal < 0) newBal = 0;
-    await dbSet('users/' + userKey + '/balance', newBal);
+    await dbSet('users/' + encodeURIComponent(userKey) + '/balance', newBal);
     await loadAll();
   }
 
-  // ==== СТАРТ ====
   window.addEventListener('DOMContentLoaded', function() {
     document.getElementById('loginBtn').onclick = function() { openAuth('login'); };
     document.getElementById('registerBtn').onclick = function() { openAuth('register'); };
@@ -811,33 +639,22 @@ lick = function() { openOrderModal(o); };
       alert('Вы вошли как ' + (currentUser ? currentUser.login : '') + '\nБаланс: ' + (currentUser ? currentUser.balance : 0) + ' алмазов');
     };
     document.getElementById('userLogoutBtn').onclick = logoutUser;
-
     document.getElementById('cancelAuthBtn').onclick = closeAuth;
-    document.getElementById('submitAuthBtn').onclick = submitAuth;
-    document.getElementById('switchAuthLink').onclick = function(e) {
-      e.preventDefault();
-      openAuth(authMode === 'register' ? 'login' : 'register');
-    };
 
+document.getElementById('submitAuthBtn').onclick = submitAuth;
+    document.getElementById('switchAuthLink').onclick = function(e) { e.preventDefault(); openAuth(authMode === 'register' ? 'login' : 'register'); };
     document.getElementById('ordersBtn').onclick = openOrders;
     document.getElementById('cancelSessionBtn').onclick = closeSessionModal;
     document.getElementById('payBtn').onclick = payTicket;
     document.getElementById('createSessionBtn').onclick = createSession;
     document.getElementById('closeOrdersBtn').onclick = closeOrders;
-
     document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
     document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
     document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
     document.getElementById('sendReviewBtn').onclick = sendReview;
-
-    document.getEl
-
-ementById('cancelBalanceBtn').onclick = closeBalanceModal;
+    document.getElementById('cancelBalanceBtn').onclick = closeBalanceModal;
     document.getElementById('confirmBalanceBtn').onclick = confirmBalance;
-
-    document.getElementById('refreshUsersBtn').onclick = function() {
-      loadAll().then(function() { alert('Список обновлён'); });
-    };
+    document.getElementById('refreshUsersBtn').onclick = function() { loadAll().then(function() { alert('Список обновлён'); }); };
 
     loadAll();
     setInterval(loadAll, 3000);
