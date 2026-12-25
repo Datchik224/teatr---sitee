@@ -234,6 +234,7 @@
 <script>
   const ADMIN_CODE = '22122014';
   const STORE_KEY = 'teatrStore_v7';
+  const REVIEWS_KEY = 'teatrReviews_v7';
 
   let currentSession = null;
   let currentOrder = null;
@@ -252,29 +253,42 @@
   }
 
   function loadStore() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
 
-if (raw) {
+try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
         const d = JSON.parse(raw);
         return {
           sessions: Array.isArray(d.sessions) ? d.sessions : [],
-          orders: Array.isArray(d.orders) ? d.orders : [],
-          reviews: Array.isArray(d.reviews) ? d.reviews : []
+          orders: Array.isArray(d.orders) ? d.orders : []
         };
       }
     } catch (e) {}
-    return { sessions: [], orders: [], reviews: [] };
+    return { sessions: [], orders: [] };
   }
   function saveStore(data) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function loadReviews() {
+    try {
+      const raw = localStorage.getItem(REVIEWS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      }
+    } catch (e) {}
+    return [];
+  }
+  function saveReviews(arr) {
+    try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(arr)); } catch (e) {}
   }
 
   function loadAll() {
     const data = loadStore();
     sessionsCache = data.sessions.slice();
     ordersCache = data.orders.slice();
-    reviewsCache = data.reviews.slice();
+    reviewsCache = loadReviews();
     renderSessions();
     renderReviews();
     renderOrders();
@@ -302,7 +316,7 @@ if (raw) {
     const list = document.getElementById('reviewsList');
     if (!list) return;
     list.innerHTML = '';
-    if (reviewsCache.length === 0) {
+    if (!Array.isArray(reviewsCache) || reviewsCache.length === 0) {
       list.innerHTML = '<div class="empty-reviews">Отзывов пока нет. Будьте первым!</div>';
       return;
     }
@@ -321,15 +335,16 @@ if (raw) {
     const text = textEl.value.trim();
     if (!author) { toast('Введите ваше имя'); return; }
     if (!text) { toast('Напишите отзыв'); return; }
-    const data = loadStore();
-    data.reviews.push({
+
+    const arr = loadReviews();
+    arr.push({
       id: Date.now(), author: author, text: text,
       createdAt: new Date().toLocaleString('ru-RU')
     });
-    saveStore(data);
+    saveReviews(arr);
     nameEl.value = '';
     textEl.value = '';
-    reviewsCache = data.reviews.slice();
+    reviewsCache = arr.slice();
     renderReviews();
     toast('Спасибо за отзыв!');
   }
@@ -351,7 +366,8 @@ if (raw) {
 
   function payTicket() {
     const name = document.getElementById('buyerName').value.trim();
-    const count = parseInt(document.getElementById('ticketCount').value, 10);
+
+const count = parseInt(document.getElementById('ticketCount').value, 10);
     if (!name) { toast('Введите ваше имя'); return; }
     if (!count || count < 1) { toast('Введите количество билетов'); return; }
     const data = loadStore();
@@ -368,7 +384,7 @@ if (raw) {
     closeSessionModal();
   }
 
-function openLogin() {
+  function openLogin() {
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('loginModal').classList.add('active');
   }
@@ -447,7 +463,7 @@ function openLogin() {
     toast('Сеанс создан!');
   }
 
-  function deleteSession(id) {
+function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
     const data = loadStore();
     data.sessions = data.sessions.filter(function(s) { return s.id !== id; });
@@ -463,8 +479,7 @@ function openLogin() {
     if (!list) return;
     list.innerHTML = '';
     if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
-
-ordersCache.slice().reverse().forEach(function(o) {
+    ordersCache.slice().reverse().forEach(function(o) {
       const card = document.createElement('div');
       let cls = 'order-card';
       let statusText = 'Ожидает решения';
