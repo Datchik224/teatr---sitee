@@ -147,8 +147,8 @@
 
 <div class="screen">
   <div class="top-bar">
-    <button class="btn-login" id="loginBtn">Вход</button>
-    <button class="btn-orders" id="ordersBtn">Заявки</button>
+    <button class="btn-login" id="loginBtn" onclick="onLoginClick()">Вход</button>
+    <button class="btn-orders" id="ordersBtn" onclick="openOrders()">Заявки</button>
   </div>
 
 <div class="sessions-box">
@@ -161,7 +161,7 @@
     <div class="review-form">
       <input type="text" id="reviewName" placeholder="Ваше имя" />
       <textarea id="reviewText" placeholder="Напишите отзыв..."></textarea>
-      <button class="btn-review" id="sendReviewBtn">Отправить отзыв</button>
+      <button class="btn-review" id="sendReviewBtn" onclick="sendReview()">Отправить отзыв</button>
     </div>
     <div id="reviewsList"></div>
   </div>
@@ -176,8 +176,8 @@
     <input type="text" id="buyerName" placeholder="Ваше имя" />
     <input type="number" id="ticketCount" placeholder="Количество билетов" min="1" value="1" />
     <div class="modal-actions">
-      <button class="btn-cancel" id="cancelSessionBtn">Отмена</button>
-      <button class="btn-pay" id="payBtn">Оплатить</button>
+      <button class="btn-cancel" onclick="closeSessionModal()">Отмена</button>
+      <button class="btn-pay" onclick="payTicket()">Оплатить</button>
     </div>
   </div>
 </div>
@@ -187,8 +187,8 @@
     <h3>Вход для администратора</h3>
     <input type="password" id="adminCodeInput" placeholder="Введите код" />
     <div class="modal-actions">
-      <button class="btn-cancel" id="cancelLoginBtn">Отмена</button>
-      <button class="btn-pay" id="loginSubmitBtn">Войти</button>
+      <button class="btn-cancel" onclick="closeLogin()">Отмена</button>
+      <button class="btn-pay" onclick="tryLogin()">Войти</button>
     </div>
   </div>
 </div>
@@ -207,11 +207,11 @@
       <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
       <div class="form-group"><label>Цена</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
       <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
-      <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
+      <button class="btn-create" onclick="createSession()">Создать сеанс</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
     </div>
-    <button class="btn-close-orders" id="closeOrdersBtn">Закрыть</button>
+    <button class="btn-close-orders" onclick="closeOrders()">Закрыть</button>
   </div>
 </div>
 
@@ -220,11 +220,11 @@
     <h3 id="orderModalTitle">Заявка</h3>
     <p id="orderModalInfo"></p>
     <div class="modal-actions">
-      <button class="btn-reject" id="rejectOrderBtn">Отклонить</button>
-      <button class="btn-accept" id="acceptOrderBtn">Принять</button>
+      <button class="btn-reject" onclick="setOrderStatus('rejected')">Отклонить</button>
+      <button class="btn-accept" onclick="setOrderStatus('accepted')">Принять</button>
     </div>
     <div class="modal-actions" style="margin-top:10px;">
-      <button class="btn-cancel" id="closeOrderModalBtn">Закрыть</button>
+      <button class="btn-cancel" onclick="closeOrderModal()">Закрыть</button>
     </div>
   </div>
 </div>
@@ -252,9 +252,8 @@
     setTimeout(function() { el.remove(); }, 3000);
   }
 
-  function loadStore() {
-
-try {
+function loadStore() {
+    try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
@@ -316,7 +315,7 @@ try {
     const list = document.getElementById('reviewsList');
     if (!list) return;
     list.innerHTML = '';
-    if (!Array.isArray(reviewsCache) || reviewsCache.length === 0) {
+    if (reviewsCache.length === 0) {
       list.innerHTML = '<div class="empty-reviews">Отзывов пока нет. Будьте первым!</div>';
       return;
     }
@@ -384,6 +383,10 @@ const count = parseInt(document.getElementById('ticketCount').value, 10);
     closeSessionModal();
   }
 
+  function onLoginClick() {
+    if (isAdmin) logoutAdmin();
+    else openLogin();
+  }
   function openLogin() {
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('loginModal').classList.add('active');
@@ -515,26 +518,6 @@ function deleteSession(id) {
 
   window.addEventListener('DOMContentLoaded', function() {
     loadAll();
-
-    document.getElementById('loginBtn').onclick = function() {
-      if (isAdmin) logoutAdmin();
-      else openLogin();
-    };
-    document.getElementById('cancelLoginBtn').onclick = closeLogin;
-    document.getElementById('loginSubmitBtn').onclick = tryLogin;
-
-    document.getElementById('ordersBtn').onclick = openOrders;
-    document.getElementById('closeOrdersBtn').onclick = closeOrders;
-    document.getElementById('createSessionBtn').onclick = createSession;
-
-    document.getElementById('cancelSessionBtn').onclick = closeSessionModal;
-    document.getElementById('payBtn').onclick = payTicket;
-
-    document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
-    document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
-    document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
-
-    document.getElementById('sendReviewBtn').onclick = sendReview;
   });
 </script>
 
