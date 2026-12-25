@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Театр</title>
+<title>Театр — Заказ билетов</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #4fa8d8; min-height: 100vh; }
@@ -130,28 +130,17 @@
   .btn-close-orders:hover { background: #155a8a; }
   .delete-btn { background: #d9534f; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
   .delete-btn:hover { background: #c9302c; }
-
-  .toast-container {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    z-index: 1000; display: flex; flex-direction: column; gap: 8px;
-    width: 90%; max-width: 400px; pointer-events: none;
-  }
-  .toast {
-    background: rgba(0,0,0,0.85); color: #fff; padding: 12px 18px;
-    border-radius: 10px; font-size: 14px; text-align: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-  }
 </style>
 </head>
 <body>
 
 <div class="screen">
   <div class="top-bar">
-    <button class="btn-login" id="loginBtn" onclick="onLoginClick()">Вход</button>
-    <button class="btn-orders" id="ordersBtn" onclick="openOrders()">Заявки</button>
+    <button class="btn-login" id="loginBtn">Вход</button>
+    <button class="btn-orders" id="ordersBtn">Заявки</button>
   </div>
 
-<div class="sessions-box">
+  <div class="sessions-box">
     <h2>Ближайшие сеансы</h2>
     <div id="sessionsList"></div>
   </div>
@@ -161,7 +150,7 @@
     <div class="review-form">
       <input type="text" id="reviewName" placeholder="Ваше имя" />
       <textarea id="reviewText" placeholder="Напишите отзыв..."></textarea>
-      <button class="btn-review" id="sendReviewBtn" onclick="sendReview()">Отправить отзыв</button>
+      <button class="btn-review" id="sendReviewBtn">Отправить отзыв</button>
     </div>
     <div id="reviewsList"></div>
   </div>
@@ -176,8 +165,8 @@
     <input type="text" id="buyerName" placeholder="Ваше имя" />
     <input type="number" id="ticketCount" placeholder="Количество билетов" min="1" value="1" />
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeSessionModal()">Отмена</button>
-      <button class="btn-pay" onclick="payTicket()">Оплатить</button>
+      <button class="btn-cancel" id="cancelSessionBtn">Отмена</button>
+      <button class="btn-pay" id="payBtn">Оплатить</button>
     </div>
   </div>
 </div>
@@ -187,8 +176,8 @@
     <h3>Вход для администратора</h3>
     <input type="password" id="adminCodeInput" placeholder="Введите код" />
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeLogin()">Отмена</button>
-      <button class="btn-pay" onclick="tryLogin()">Войти</button>
+      <button class="btn-cancel" id="cancelLoginBtn">Отмена</button>
+      <button class="btn-pay" id="loginSubmitBtn">Войти</button>
     </div>
   </div>
 </div>
@@ -207,11 +196,11 @@
       <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
       <div class="form-group"><label>Цена</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
       <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
-      <button class="btn-create" onclick="createSession()">Создать сеанс</button>
+      <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
     </div>
-    <button class="btn-close-orders" onclick="closeOrders()">Закрыть</button>
+    <button class="btn-close-orders" id="closeOrdersBtn">Закрыть</button>
   </div>
 </div>
 
@@ -220,21 +209,30 @@
     <h3 id="orderModalTitle">Заявка</h3>
     <p id="orderModalInfo"></p>
     <div class="modal-actions">
-      <button class="btn-reject" onclick="setOrderStatus('rejected')">Отклонить</button>
-      <button class="btn-accept" onclick="setOrderStatus('accepted')">Принять</button>
+      <button class="btn-reject" id="rejectOrderBtn">Отклонить</button>
+      <button class="btn-accept" id="acceptOrderBtn">Принять</button>
     </div>
     <div class="modal-actions" style="margin-top:10px;">
-      <button class="btn-cancel" onclick="closeOrderModal()">Закрыть</button>
+      <button class="btn-cancel" id="closeOrderModalBtn">Закрыть</button>
     </div>
   </div>
 </div>
 
-<div id="toastContainer" class="toast-container"></div>
+<!-- ПОДТВЕРЖДЕНИЕ ВЫХОДА -->
+<div id="logoutModal" class="modal-overlay">
+  <div class="modal">
+    <h3>Точно выйти?</h3>
+    <p>Вы выйдете из админ-панели. Чтобы снова войти, понадобится код.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="logoutNoBtn">Нет — остаться</button>
+      <button class="btn-pay" id="logoutYesBtn">Да — выйти</button>
+    </div>
+  </div>
+</div>
 
 <script>
   const ADMIN_CODE = '22122014';
-  const STORE_KEY = 'teatrStore_v7';
-  const REVIEWS_KEY = 'teatrReviews_v7';
+  const STORE_KEY = 'teatrStore_v8';
 
   let currentSession = null;
   let currentOrder = null;
@@ -243,51 +241,29 @@
   let reviewsCache = [];
   let isAdmin = false;
 
-  function toast(msg) {
-    const container = document.getElementById('toastContainer');
-    const el = document.createElement('div');
-    el.className = 'toast';
-    el.textContent = msg;
-    container.appendChild(el);
-    setTimeout(function() { el.remove(); }, 3000);
-  }
-
-function loadStore() {
+  function loadStore() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
         return {
           sessions: Array.isArray(d.sessions) ? d.sessions : [],
-          orders: Array.isArray(d.orders) ? d.orders : []
+          orders: Array.isArray(d.orders) ? d.orders : [],
+          reviews: Array.isArray(d.reviews) ? d.reviews : []
         };
       }
     } catch (e) {}
-    return { sessions: [], orders: [] };
+    return { sessions: [], orders: [], reviews: [] };
   }
   function saveStore(data) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
 
-  function loadReviews() {
-    try {
-      const raw = localStorage.getItem(REVIEWS_KEY);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr : [];
-      }
-    } catch (e) {}
-    return [];
-  }
-  function saveReviews(arr) {
-    try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(arr)); } catch (e) {}
-  }
-
-  function loadAll() {
+function loadAll() {
     const data = loadStore();
     sessionsCache = data.sessions.slice();
     ordersCache = data.orders.slice();
-    reviewsCache = loadReviews();
+    reviewsCache = data.reviews.slice();
     renderSessions();
     renderReviews();
     renderOrders();
@@ -332,20 +308,19 @@ function loadStore() {
     const textEl = document.getElementById('reviewText');
     const author = nameEl.value.trim();
     const text = textEl.value.trim();
-    if (!author) { toast('Введите ваше имя'); return; }
-    if (!text) { toast('Напишите отзыв'); return; }
-
-    const arr = loadReviews();
-    arr.push({
+    if (!author) { alert('Введите ваше имя'); return; }
+    if (!text) { alert('Напишите отзыв'); return; }
+    const data = loadStore();
+    data.reviews.push({
       id: Date.now(), author: author, text: text,
       createdAt: new Date().toLocaleString('ru-RU')
     });
-    saveReviews(arr);
+    saveStore(data);
     nameEl.value = '';
     textEl.value = '';
-    reviewsCache = arr.slice();
+    reviewsCache = data.reviews.slice();
     renderReviews();
-    toast('Спасибо за отзыв!');
+    alert('Спасибо за отзыв!');
   }
 
   function openSessionModal(session) {
@@ -365,10 +340,9 @@ function loadStore() {
 
   function payTicket() {
     const name = document.getElementById('buyerName').value.trim();
-
-const count = parseInt(document.getElementById('ticketCount').value, 10);
-    if (!name) { toast('Введите ваше имя'); return; }
-    if (!count || count < 1) { toast('Введите количество билетов'); return; }
+    const count = parseInt(document.getElementById('ticketCount').value, 10);
+    if (!name) { alert('Введите ваше имя'); return; }
+    if (!count || count < 1) { alert('Введите количество билетов'); return; }
     const data = loadStore();
     data.orders.push({
       id: Date.now(), buyer: name,
@@ -379,21 +353,17 @@ const count = parseInt(document.getElementById('ticketCount').value, 10);
     saveStore(data);
     ordersCache = data.orders.slice();
     renderOrders();
-    toast('Заявка отправлена!');
+    alert('Заявка отправлена!');
     closeSessionModal();
   }
 
-  function onLoginClick() {
-    if (isAdmin) logoutAdmin();
-    else openLogin();
-  }
   function openLogin() {
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('loginModal').classList.add('active');
   }
   function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
 
-  function tryLogin() {
+function tryLogin() {
     const code = document.getElementById('adminCodeInput').value.trim();
     if (code === ADMIN_CODE) {
       isAdmin = true;
@@ -402,15 +372,22 @@ const count = parseInt(document.getElementById('ticketCount').value, 10);
       document.getElementById('loginBtn').textContent = 'Выйти';
       openOrders();
     } else {
-      toast('Неверный код');
+      alert('Неверный код');
     }
   }
 
-  function logoutAdmin() {
+  function askLogout() {
+    document.getElementById('logoutModal').classList.add('active');
+  }
+  function confirmLogout() {
+    document.getElementById('logoutModal').classList.remove('active');
     isAdmin = false;
     document.getElementById('ordersBtn').classList.remove('visible');
     document.getElementById('loginBtn').textContent = 'Вход';
     closeOrders();
+  }
+  function cancelLogout() {
+    document.getElementById('logoutModal').classList.remove('active');
   }
 
   function openOrders() {
@@ -446,7 +423,7 @@ const count = parseInt(document.getElementById('ticketCount').value, 10);
     const date = document.getElementById('newSessionDate').value.trim();
     const price = document.getElementById('newSessionPrice').value.trim();
     const desc = document.getElementById('newSessionDesc').value.trim();
-    if (!name  !date  !price) { toast('Заполните название, дату и цену'); return; }
+    if (!name  !date  !price) { alert('Заполните название, дату и цену'); return; }
     const newSession = {
       id: Date.now(), name: name, date: date, price: price,
       desc: desc || 'Описание не указано.'
@@ -463,10 +440,10 @@ const count = parseInt(document.getElementById('ticketCount').value, 10);
     document.getElementById('newSessionDate').value = '';
     document.getElementById('newSessionPrice').value = '';
     document.getElementById('newSessionDesc').value = '';
-    toast('Сеанс создан!');
+    alert('Сеанс создан!');
   }
 
-function deleteSession(id) {
+  function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
     const data = loadStore();
     data.sessions = data.sessions.filter(function(s) { return s.id !== id; });
@@ -474,7 +451,6 @@ function deleteSession(id) {
     sessionsCache = data.sessions.slice();
     renderSessions();
     renderSessionsAdmin();
-    toast('Сеанс удалён');
   }
 
   function renderOrders() {
@@ -482,7 +458,8 @@ function deleteSession(id) {
     if (!list) return;
     list.innerHTML = '';
     if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
-    ordersCache.slice().reverse().forEach(function(o) {
+
+ordersCache.slice().reverse().forEach(function(o) {
       const card = document.createElement('div');
       let cls = 'order-card';
       let statusText = 'Ожидает решения';
@@ -508,7 +485,7 @@ function deleteSession(id) {
     if (!currentOrder) return;
     const data = loadStore();
     const idx = data.orders.findIndex(function(o) { return o.id === currentOrder.id; });
-    if (idx === -1) { toast('Заявка не найдена'); return; }
+    if (idx === -1) return;
     data.orders[idx].status = status;
     saveStore(data);
     ordersCache = data.orders.slice();
@@ -518,6 +495,29 @@ function deleteSession(id) {
 
   window.addEventListener('DOMContentLoaded', function() {
     loadAll();
+
+    document.getElementById('loginBtn').onclick = function() {
+      if (isAdmin) askLogout();
+      else openLogin();
+    };
+    document.getElementById('cancelLoginBtn').onclick = closeLogin;
+    document.getElementById('loginSubmitBtn').onclick = tryLogin;
+
+    document.getElementById('logoutYesBtn').onclick = confirmLogout;
+    document.getElementById('logoutNoBtn').onclick = cancelLogout;
+
+    document.getElementById('ordersBtn').onclick = openOrders;
+    document.getElementById('closeOrdersBtn').onclick = closeOrders;
+    document.getElementById('createSessionBtn').onclick = createSession;
+
+    document.getElementById('cancelSessionBtn').onclick = closeSessionModal;
+    document.getElementById('payBtn').onclick = payTicket;
+
+    document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
+    document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
+    document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
+
+    document.getElementById('sendReviewBtn').onclick = sendReview;
   });
 </script>
 
