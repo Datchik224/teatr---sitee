@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Театр — Заказ билетов</title>
+<title>Театр</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #4fa8d8; min-height: 100vh; }
   .screen { min-height: 100vh; background: #4fa8d8; padding: 20px; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 8px; flex-wrap: wrap; }
-  .top-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .top-right { display: flex; gap: 8px; align-items: center; }
-  .btn-login, .btn-reg, .btn-user, .btn-logout {
+
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; gap: 8px; flex-wrap: wrap;
+  }
+  .btn-login {
     background: rgba(255,255,255,0.25); color: #fff;
     border: 1px solid rgba(255,255,255,0.6); padding: 8px 16px;
     border-radius: 8px; cursor: pointer; font-size: 14px;
   }
-  .btn-login:hover, .btn-reg:hover, .btn-user:hover, .btn-logout:hover { background: rgba(255,255,255,0.4); }
+  .btn-login:hover { background: rgba(255,255,255,0.4); }
   .btn-orders {
     display: none; background: #1e6fa8; color: #fff;
     border: 1px solid rgba(255,255,255,0.6); padding: 8px 16px;
@@ -24,6 +26,7 @@
   }
   .btn-orders:hover { background: #155a8a; }
   .btn-orders.visible { display: inline-block; }
+
   .balance-oval {
     background: #fff; color: #1e6fa8; border: 2px solid #1e6fa8;
     padding: 8px 20px; border-radius: 999px; font-size: 15px; font-weight: 700;
@@ -31,12 +34,14 @@
     transition: transform 0.1s, background 0.15s; margin: 0 auto;
   }
   .balance-oval:hover { transform: scale(1.05); background: #eaf4fb; }
+
   .sessions-box, .reviews-box {
     background: #1e6fa8; border-radius: 14px; padding: 24px;
     color: #fff; max-width: 700px; margin: 0 auto 20px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.2);
   }
   .sessions-box h2, .reviews-box h2 { margin-bottom: 18px; font-size: 22px; text-align: center; }
+
   .session-item {
     background: rgba(255,255,255,0.15); border-radius: 10px;
     padding: 16px 20px; margin-bottom: 12px; cursor: pointer;
@@ -48,6 +53,7 @@
   .session-item .date { font-size: 14px; opacity: 0.85; margin-top: 4px; }
   .session-item .price { font-size: 18px; font-weight: 700; }
   .empty-sessions, .empty-reviews { color: rgba(255,255,255,0.8); text-align: center; padding: 20px; }
+
   .review-form input, .review-form textarea {
     width: 100%; padding: 12px; margin-bottom: 10px;
     border: 1px solid rgba(255,255,255,0.4); border-radius: 8px;
@@ -65,11 +71,19 @@
   .review-item .author { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .review-item .text { font-size: 15px; opacity: 0.95; line-height: 1.4; }
   .review-item .time { font-size: 12px; opacity: 0.7; margin-top: 6px; }
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; z-index: 100; padding: 20px; }
 
-.modal-overlay.active { display: flex; }
-  .modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35); }
-  .modal h3 { margin-bottom: 12px; color: #1e6fa8; font-size: 22px; }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); align-items: center;
+    justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 28px;
+    max-width: 480px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+  }
+
+.modal h3 { margin-bottom: 12px; color: #1e6fa8; font-size: 22px; }
   .modal p { margin-bottom: 10px; color: #333; line-height: 1.5; }
   .modal .meta { font-size: 14px; color: #666; margin-bottom: 6px; }
   .modal input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
@@ -82,23 +96,39 @@
   .btn-reject:hover { background: #c9302c; }
   .btn-cancel { flex: 1; background: #e0e0e0; color: #333; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-cancel:hover { background: #ccc; }
-  .orders-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+
+  .orders-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); align-items: center;
+    justify-content: center; z-index: 200; padding: 20px;
+  }
   .orders-overlay.active { display: flex; }
-  .orders-panel { background: #fff; border-radius: 16px; padding: 28px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+  .orders-panel {
+    background: #fff; border-radius: 16px; padding: 28px;
+    max-width: 700px; width: 100%; max-height: 85vh;
+    overflow-y: auto; box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
   .orders-panel h2 { color: #1e6fa8; margin-bottom: 18px; }
   .orders-panel h3 { color: #1e6fa8; margin: 24px 0 12px; font-size: 18px; }
+
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #e0e0e0; }
   .tab { padding: 10px 18px; cursor: pointer; border: none; background: none; font-size: 16px; color: #888; border-bottom: 3px solid transparent; margin-bottom: -2px; }
   .tab.active { color: #1e6fa8; border-bottom-color: #1e6fa8; font-weight: 600; }
   .tab-content { display: none; }
   .tab-content.active { display: block; }
+
   .form-group { margin-bottom: 14px; }
   .form-group label { display: block; font-size: 14px; color: #555; margin-bottom: 6px; font-weight: 600; }
   .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
   .form-group textarea { resize: vertical; min-height: 70px; }
   .btn-create { background: #1e6fa8; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; width: 100%; margin-bottom: 10px; }
   .btn-create:hover { background: #155a8a; }
-  .order-card { background: #f4f8fb; border-left: 4px solid #1e6fa8; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; transition: background 0.15s; }
+
+  .order-card {
+    background: #f4f8fb; border-left: 4px solid #1e6fa8;
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
+    cursor: pointer; transition: background 0.15s;
+  }
   .order-card:hover { background: #e6f0f8; }
   .order-card.accepted { border-left-color: #2e8b57; }
   .order-card.rejected { border-left-color: #d9534f; }
@@ -111,9 +141,15 @@
   .btn-close-orders { background: #1e6fa8; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 16px; width: 100%; }
   .btn-close-orders:hover { background: #155a8a; }
   .delete-btn { background: #d9534f; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
+  .delete-btn:hover { background: #c9302c; }
 
-.delete-btn:hover { background: #c9302c; }
-  .user-row { display: flex; justify-content: space-between; align-items: center; background: #f4f8fb; border-left: 4px solid #1e6fa8; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+  .user-row {
+
+display: flex; justify-content: space-between; align-items: center;
+    background: #f4f8fb; border-left: 4px solid #1e6fa8;
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;
+    gap: 10px; flex-wrap: wrap;
+  }
   .user-row .info { font-size: 15px; color: #333; }
   .user-row .info b { color: #1e6fa8; }
   .user-row .actions { display: flex; gap: 6px; }
@@ -121,22 +157,26 @@
   .btn-small:hover { background: #155a8a; }
   .btn-small.minus { background: #d9534f; }
   .btn-small.minus:hover { background: #c9302c; }
+
+  .toast-container {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+    width: 90%; max-width: 400px; pointer-events: none;
+  }
+  .toast {
+    background: rgba(0,0,0,0.85); color: #fff; padding: 12px 18px;
+    border-radius: 10px; font-size: 14px; text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
 </style>
 </head>
 <body>
 
 <div class="screen">
   <div class="top-bar">
-    <div class="top-left">
-      <button class="btn-login" id="loginBtn">Вход</button>
-      <button class="btn-reg" id="registerBtn">Регистрация</button>
-    </div>
-    <div class="balance-oval" id="balanceOval" onclick="openBalanceModal()">Баланс: 0 алмазов</div>
-    <div class="top-right">
-      <button class="btn-user" id="userBtn" style="display:none;">Аккаунт</button>
-      <button class="btn-logout" id="userLogoutBtn" style="display:none;">Выйти</button>
-      <button class="btn-orders" id="ordersBtn">Заявки</button>
-    </div>
+    <button class="btn-login" id="loginBtn">Вход</button>
+    <div class="balance-oval" id="balanceOval">Баланс: 0 алмазов</div>
+    <button class="btn-orders" id="ordersBtn">Заявки</button>
   </div>
 
   <div class="sessions-box">
@@ -170,33 +210,14 @@
   </div>
 </div>
 
-<div id="balanceModal" class="modal-overlay">
+<div id="loginModal" class="modal-overlay">
   <div class="modal">
-    <h3>Пополнить баланс</h3>
-    <p>Введите количество алмазов.</p>
-    <input type="number" id="balanceInput" placeholder="Например: 500" min="1" />
+    <h3>Вход для администратора</h3>
+    <input type="password" id="adminCodeInput" placeholder="Введите код" />
     <div class="modal-actions">
-      <button class="btn-cancel" id="cancelBalanceBtn">Отмена</button>
-      <button class="btn-pay" id="confirmBalanceBtn">Пополнить</button>
+      <button class="btn-cancel" id="cancelLoginBtn">Отмена</button>
+      <button class="btn-pay" id="loginSubmitBtn">Войти</button>
     </div>
-  </div>
-</div>
-
-<div id="authModal" class="modal-overlay">
-  <div class="modal">
-    <h3 id="authTitle">Вход</h3>
-    <div id="adminCodeWrap">
-      <input type="password" id="adminCodeInput" placeholder="Код администратора (необязательно)" />
-    </div>
-    <input type="text" id="authLogin" placeholder="Никнейм" />
-    <input type="password" id="authPassword" placeholder="Пароль" />
-    <div class="modal-actions">
-      <button class="btn-cancel" id="cancelAuthBtn">Отмена</button>
-      <button class="btn-pay" id="submitAuthBtn">Войти</button>
-    </div>
-    <p style="margin-top:12px; font-size:13px; color:#888; text-align:center;">
-      <a href="#" id="switchAuthLink" style="color:#1e6fa8;">Нет аккаунта? Зарегистрироваться</a>
-    </p>
   </div>
 </div>
 
@@ -206,17 +227,17 @@
     <div class="tabs">
       <button class="tab active" id="tabOrders" onclick="switchTab('orders')">Заявки</button>
       <button class="tab" id="tabSessions" onclick="switchTab('sessions')">Сеансы</button>
-
-<button class="tab" id="tabUsers" onclick="switchTab('users')">Люди</button>
+      <button class="tab" id="tabUsers" onclick="switchTab('users')">Люди</button>
     </div>
     <div id="ordersTab" class="tab-content active"><div id="ordersList"></div></div>
     <div id="sessionsTab" class="tab-content">
       <h3>Создать сеанс</h3>
       <div class="form-group"><label>Название</label><input type="text" id="newSessionName" placeholder="Например: Спектакль «Гамлет»" /></div>
       <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
-      <div class="form-group"><label>Цена (в алмазах)</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
+      <div class="form-group"><label>Цена</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
       <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
-      <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
+
+<button class="btn-create" id="createSessionBtn">Создать сеанс</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
     </div>
@@ -245,9 +266,12 @@
   </div>
 </div>
 
+<div id="toastContainer" class="toast-container"></div>
+
 <script>
   const ADMIN_CODE = '22122014';
-  const DB_URL = 'https://teatr123-75f69-default-rtdb.firebaseio.com';
+  const STORE_KEY = 'teatrStore_v8';
+  const ID_KEY = 'teatrMyId_v8';
 
   let currentSession = null;
   let currentOrder = null;
@@ -255,161 +279,78 @@
   let ordersCache = [];
   let reviewsCache = [];
   let usersCache = {};
-  let currentUser = null;
+  let myId = null;
+  let isAdmin = false;
 
-  function saveUserSession(userKey) { try { localStorage.setItem('theaterCurrentUser', userKey); } catch(e) {} }
-  function getUserSession() { try { return localStorage.getItem('theaterCurrentUser'); } catch(e) { return null; } }
-  function clearUserSession() { try { localStorage.removeItem('theaterCurrentUser'); } catch(e) {} }
+  function toast(msg) {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(function() { el.remove(); }, 3000);
+  }
 
-  async function dbGet(path) {
+  function loadStore() {
     try {
-      const r = await fetch(DB_URL + '/' + path + '.json');
-      if (!r.ok) return null;
-      return await r.json();
-    } catch (e) { return null; }
-  }
-
-  // Возвращает { ok: true/false, status, text }
-  async function dbSet(path, val) {
-    try {
-      const r = await fetch(DB_URL + '/' + path + '.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(val)
-      });
-      const text = await r.text();
-      if (!r.ok) return { ok: false, status: r.status, text: text };
-      return { ok: true, status: r.status, text: text };
-    } catch (e) {
-      return { ok: false, status: 0, text: String(e) };
-    }
-  }
-
-  function objToArr(obj) {
-    if (!obj) return [];
-    return Object.keys(obj).map(k => Object.assign({ _key: k }, obj[k]));
-  }
-
-  let authMode = 'login';
-
-  function openAuth(mode) {
-    authMode = mode || 'login';
-    document.getElementById('authTitle').textContent = authMode === 'register' ? 'Регистрация' : 'Вход';
-    document.getElementById('submitAuthBtn').textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
-    document.getElementById('switchAuthLink').textContent = authMode === 'register' ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
-
-document.getElementById('adminCodeWrap').style.display = (authMode === 'login') ? 'block' : 'none';
-    document.getElementById('adminCodeInput').value = '';
-    document.getElementById('authLogin').value = '';
-    document.getElementById('authPassword').value = '';
-    document.getElementById('authModal').classList.add('active');
-  }
-  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
-
-  async function submitAuth() {
-    const code = document.getElementById('adminCodeInput').value.trim();
-    const login = document.getElementById('authLogin').value.trim();
-    const password = document.getElementById('authPassword').value.trim();
-
-    if (code) {
-      if (code === ADMIN_CODE) {
-        closeAuth();
-        document.getElementById('ordersBtn').classList.add('visible');
-        await openOrders();
-      } else {
-        alert('Неверный код администратора');
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        return {
+          users: d.users || {},
+          sessions: Array.isArray(d.sessions) ? d.sessions : [],
+          orders: Array.isArray(d.orders) ? d.orders : [],
+          reviews: Array.isArray(d.reviews) ? d.reviews : []
+        };
       }
-      return;
+    } catch (e) {}
+    return { users: {}, sessions: [], orders: [], reviews: [] };
+  }
+  function saveStore(data) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function initMyId() {
+    let id = null;
+    try { id = localStorage.getItem(ID_KEY); } catch(e) {}
+    if (!id) {
+      id = 'user_' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      try { localStorage.setItem(ID_KEY, id); } catch(e) {}
     }
-
-    if (!login || !password) { alert('Введите никнейм и пароль'); return; }
-
-    const userKey = login.toLowerCase();
-    const existing = await dbGet('users/' + encodeURIComponent(userKey));
-
-    if (authMode === 'register') {
-      if (existing) { alert('Такой никнейм уже занят'); return; }
-      const newUser = { login: login, password: password, balance: 0 };
-      const res = await dbSet('users/' + encodeURIComponent(userKey), newUser);
-      if (!res.ok) {
-        alert('Ошибка сохранения (код ' + res.status + '). ' + res.text);
-        return;
-      }
-      currentUser = Object.assign({ _key: userKey }, newUser);
-      saveUserSession(userKey);
-      closeAuth();
-      updateUserUI();
-      await loadAll();
-      alert('Регистрация успешна! Добро пожаловать, ' + login);
-    } else {
-      if (!existing) { alert('Пользователь не найден'); return; }
-      if (existing.password !== password) { alert('Неверный пароль'); return; }
-      currentUser = Object.assign({ _key: userKey }, existing);
-      saveUserSession(userKey);
-      closeAuth();
-      updateUserUI();
-      await loadAll();
-      alert('С возвращением, ' + login + '!');
+    myId = id;
+    const data = loadStore();
+    if (!data.users[myId]) {
+      data.users[myId] = { name: myId, balance: 0 };
+      saveStore(data);
     }
   }
 
-  async function logoutUser() {
-    clearUserSession();
-    currentUser = null;
-    updateUserUI();
-    await loadAll();
+  function getMe() {
+    const data = loadStore();
+    return data.users[myId] || { name: myId, balance: 0 };
   }
 
-  function updateUserUI() {
-    const loginBtn = document.getElementById('loginBtn');
-    const registerBtn = document.getElementById('registerBtn');
-    const userBtn = document.getElementById('userBtn');
-    const userLogoutBtn = document.getElementById('userLogoutBtn');
-    const balanceOval = document.getElementById('balanceOval');
-    if (currentUser) {
-      loginBtn.style.display = 'none';
-      registerBtn.style.display = 'none';
-      userBtn.style.display = 'inline-block';
-      userLogoutBtn.style.display = 'inline-block';
-      userBtn.textContent = currentUser.login;
-      balanceOval.textContent = 'Баланс: ' + (currentUser.balance || 0) + ' алмазов';
-    } else {
-      loginBtn.style.display = 'inline-block';
-      registerBtn.style.display = 'inline-block';
-      userBtn.style.display = 'none';
-      userLogoutBtn.style.display = 'none';
-      balanceOval.textContent = 'Баланс: 0 алмазов';
-    }
+  function renderBalance() {
+    const me = getMe();
+    const el = document.getElementById('balanceOval');
+    if (el) el.textContent = 'Баланс: ' + (me.balance || 0) + ' алмазов';
   }
 
-  async function loadAll() {
-    const [sessObj, ordObj, revObj, usersObj] = await Promise.all([
-      dbGet('sessions'),
-      dbGet('orders'),
-      dbGet('reviews'),
-      dbGet('users')
-    ]);
-    sessionsCache = objToArr(sessObj).sort((a,b) => a.id - b.id);
-    ordersCache = objToArr(ordObj);
-    reviewsCache = objToArr(revObj);
-    usersCache = usersObj || {};
-
-    const savedKey = getUserSession();
-    if (savedKey) {
-      const u = usersCache[savedKey];
-      if (u) currentUser = Object.assign({ _key: savedKey }, u);
-      else { currentUser = null; clearUserSession(); }
-    } else currentUser = null;
-    updateUserUI();
-
+  function loadAll() {
+    const data = loadStore();
+    usersCache = data.users;
+    sessionsCache = data.sessions.slice();
+    ordersCache = data.orders.slice();
+    reviewsCache = data.reviews.slice();
+    renderBalance();
     renderSessions();
+    renderReviews();
     renderOrders();
     renderSessionsAdmin();
-    renderReviews();
     renderUsers();
   }
 
-function renderSessions() {
+  function renderSessions() {
     const list = document.getElementById('sessionsList');
     if (!list) return;
     list.innerHTML = '';
@@ -420,13 +361,13 @@ function renderSessions() {
     sessionsCache.forEach(function(s) {
       const div = document.createElement('div');
       div.className = 'session-item';
-      div.innerHTML = '<div><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + ' алм.</div>';
+      div.innerHTML = '<div><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + '</div>';
       div.onclick = function() { openSessionModal(s); };
       list.appendChild(div);
     });
   }
 
-  function renderReviews() {
+function renderReviews() {
     const list = document.getElementById('reviewsList');
     if (!list) return;
     list.innerHTML = '';
@@ -442,17 +383,24 @@ function renderSessions() {
     });
   }
 
-  async function sendReview() {
-    const author = document.getElementById('reviewName').value.trim();
-    const text = document.getElementById('reviewText').value.trim();
-    if (!author) { alert('Введите ваше имя'); return; }
-    if (!text) { alert('Напишите отзыв'); return; }
-    const rev = { id: Date.now(), author: author, text: text, createdAt: new Date().toLocaleString('ru-RU') };
-    await dbSet('reviews/' + rev.id, rev);
-    document.getElementById('reviewName').value = '';
-    document.getElementById('reviewText').value = '';
-    await loadAll();
-    alert('Спасибо за отзыв!');
+  function sendReview() {
+    const nameEl = document.getElementById('reviewName');
+    const textEl = document.getElementById('reviewText');
+    const author = nameEl.value.trim();
+    const text = textEl.value.trim();
+    if (!author) { toast('Введите ваше имя'); return; }
+    if (!text) { toast('Напишите отзыв'); return; }
+    const data = loadStore();
+    data.reviews.push({
+      id: Date.now(), author: author, text: text,
+      createdAt: new Date().toLocaleString('ru-RU')
+    });
+    saveStore(data);
+    nameEl.value = '';
+    textEl.value = '';
+    reviewsCache = data.reviews.slice();
+    renderReviews();
+    toast('Спасибо за отзыв!');
   }
 
   function openSessionModal(session) {
@@ -460,8 +408,8 @@ function renderSessions() {
     document.getElementById('modalTitle').textContent = session.name;
     document.getElementById('modalDesc').textContent = session.desc;
     document.getElementById('modalDate').textContent = 'Дата: ' + session.date;
-    document.getElementById('modalPrice').textContent = 'Цена: ' + session.price + ' алмазов';
-    document.getElementById('buyerName').value = currentUser ? currentUser.login : '';
+    document.getElementById('modalPrice').textContent = 'Цена: ' + session.price;
+    document.getElementById('buyerName').value = '';
     document.getElementById('ticketCount').value = 1;
     document.getElementById('sessionModal').classList.add('active');
   }
@@ -470,50 +418,66 @@ function renderSessions() {
     currentSession = null;
   }
 
-  async function payTicket() {
-    if (!currentUser) { alert('Сначала войдите или зарегистрируйтесь'); return; }
+  function payTicket() {
+    const name = document.getElementById('buyerName').value.trim();
     const count = parseInt(document.getElementById('ticketCount').value, 10);
-    if (!count || count < 1) { alert('Введите количество билетов'); return; }
+    if (!name) { toast('Введите ваше имя'); return; }
+    if (!count || count < 1) { toast('Введите количество билетов'); return; }
+
     const priceNumber = parseInt(String(currentSession.price).replace(/[^0-9]/g, ''), 10) || 0;
     const total = priceNumber * count;
-    if ((currentUser.balance || 0) < total) {
-      alert('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (currentUser.balance || 0));
+
+    const data = loadStore();
+    const me = data.users[myId];
+    if (!me) { toast('Ошибка пользователя'); return; }
+    if ((me.balance || 0) < total) {
+      toast('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (me.balance || 0));
       return;
     }
-    currentUser.balance -= total;
-    await dbSet('users/' + encodeURIComponent(currentUser._key) + '/balance', currentUser.balance);
-    updateUserUI();
-    const order = {
-      id: Date.now(), buyer: currentUser.login, sessionName: currentSession.name,
-      sessionDate: currentSession.date, count: count, total: total,
-      status: 'pending', createdAt: new Date().toLocaleString('ru-RU')
-    };
-    await dbSet('orders/' + order.id, order);
-    alert('Заявка отправлена! Списано ' + total + ' алмазов.');
+    me.balance -= total;
+    data.orders.push({
+      id: Date.now(), buyer: name,
+      sessionName: currentSession.name, sessionDate: currentSession.date,
+      count: count, total: total, status: 'pending',
+      createdAt: new Date().toLocaleString('ru-RU')
+    });
+    saveStore(data);
+    ordersCache = data.orders.slice();
+    usersCache = data.users;
+    renderBalance();
+    renderOrders();
+    toast('Заявка отправлена! Списано ' + total + ' алмазов.');
     closeSessionModal();
-    await loadAll();
   }
 
-  function openBalanceModal() {
-
-if (!currentUser) { alert('Сначала войдите или зарегистрируйтесь'); openAuth('login'); return; }
-    document.getElementById('balanceInput').value = '';
-    document.getElementById('balanceModal').classList.add('active');
+  function openLogin() {
+    document.getElementById('adminCodeInput').value = '';
+    document.getElementById('loginModal').classList.add('active');
   }
-  function closeBalanceModal() { document.getElementById('balanceModal').classList.remove('active'); }
-  async function confirmBalance() {
-    if (!currentUser) return;
-    const val = parseInt(document.getElementById('balanceInput').value, 10);
-    if (!val || val < 1) { alert('Введите количество больше 0'); return; }
-    currentUser.balance = (currentUser.balance || 0) + val;
-    await dbSet('users/' + encodeURIComponent(currentUser._key) + '/balance', currentUser.balance);
-    updateUserUI();
-    closeBalanceModal();
-    alert('Баланс пополнен на ' + val + ' алмазов');
+  function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
+
+  function tryLogin() {
+    const code = document.getElementById('adminCodeInput').value.trim();
+    if (code === ADMIN_CODE) {
+      isAdmin = true;
+      closeLogin();
+      document.getElementById('ordersBtn').classList.add('visible');
+      document.getElementById('loginBtn').textContent = 'Выйти';
+      openOrders();
+    } else {
+      toast('Неверный код');
+    }
   }
 
-  async function openOrders() {
-    await loadAll();
+  function logoutAdmin() {
+    isAdmin = false;
+    document.getElementById('ordersBtn').classList.remove('visible');
+    document.getElementById('loginBtn').textContent = 'Вход';
+    closeOrders();
+  }
+
+function openOrders() {
+    loadAll();
     switchTab('orders');
     document.getElementById('ordersOverlay').classList.add('active');
   }
@@ -537,32 +501,46 @@ if (!currentUser) { alert('Сначала войдите или зарегист
     sessionsCache.forEach(function(s) {
       const card = document.createElement('div');
       card.className = 'order-card';
-      card.innerHTML = '<div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + ' алмазов</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="delete-btn">Удалить</button>';
-      card.querySelector('.delete-btn').onclick = function(ev) { ev.stopPropagation(); deleteSession(s._key); };
+      card.innerHTML = '<div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + '</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="delete-btn">Удалить</button>';
+      card.querySelector('.delete-btn').onclick = function(ev) { ev.stopPropagation(); deleteSession(s.id); };
       list.appendChild(card);
     });
   }
 
-  async function createSession() {
+  function createSession() {
     const name = document.getElementById('newSessionName').value.trim();
     const date = document.getElementById('newSessionDate').value.trim();
     const price = document.getElementById('newSessionPrice').value.trim();
     const desc = document.getElementById('newSessionDesc').value.trim();
-    if (!name  !date  !price) { alert('Заполните название, дату и цену'); return; }
-    const s = { id: Date.now(), name: name, date: date, price: price, desc: desc || 'Описание не указано.' };
-    await dbSet('sessions/' + s.id, s);
+    if (!name  !date  !price) { toast('Заполните название, дату и цену'); return; }
+
+    const data = loadStore();
+    data.sessions.push({
+      id: Date.now(), name: name, date: date, price: price,
+      desc: desc || 'Описание не указано.'
+    });
+    saveStore(data);
+
+    sessionsCache = data.sessions.slice();
+    renderSessions();
+    renderSessionsAdmin();
+
     document.getElementById('newSessionName').value = '';
     document.getElementById('newSessionDate').value = '';
     document.getElementById('newSessionPrice').value = '';
     document.getElementById('newSessionDesc').value = '';
-    await loadAll();
-    alert('Сеанс создан!');
+    toast('Сеанс создан!');
   }
 
-  async function deleteSession(key) {
+  function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
-    await dbSet('sessions/' + key, null);
-    await loadAll();
+    const data = loadStore();
+    data.sessions = data.sessions.filter(function(s) { return s.id !== id; });
+    saveStore(data);
+    sessionsCache = data.sessions.slice();
+    renderSessions();
+    renderSessionsAdmin();
+    toast('Сеанс удалён');
   }
 
   function renderOrders() {
@@ -572,20 +550,19 @@ if (!currentUser) { alert('Сначала войдите или зарегист
     if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
     ordersCache.slice().reverse().forEach(function(o) {
       const card = document.createElement('div');
-
-let cls = 'order-card';
+      let cls = 'order-card';
       let statusText = 'Ожидает решения';
       let statusCls = 'status';
       if (o.status === 'accepted') { cls += ' accepted'; statusText = 'Принята'; statusCls = 'status accepted'; }
       if (o.status === 'rejected') { cls += ' rejected'; statusText = 'Отклонена'; statusCls = 'status rejected'; }
       card.className = cls;
-      card.innerHTML = '<div class="row"><b>Имя:</b> ' + o.buyer + '</div><div class="row"><b>Сеанс:</b> ' + o.sessionName + ' (' + o.sessionDate + ')</div><div class="row"><b>Билетов:</b> ' + o.count + '</div><div class="row"><b>Сумма:</b> ' + (o.total !== undefined ? o.total : '—') + ' алм.</div><div class="' + statusCls + '">' + statusText + ' • ' + o.createdAt + '</div>';
+      card.innerHTML = '<div class="row"><b>Имя:</b> ' + o.buyer + '</div><div class="row"><b>Сеанс:</b> ' + o.sessionName + ' (' + o.sessionDate + ')</div><div class="row"><b>Билетов:</b> ' + o.count + '</div><div class="' + statusCls + '">' + statusText + ' • ' + o.createdAt + '</div>';
       card.onclick = function() { openOrderModal(o); };
       list.appendChild(card);
     });
   }
 
-  function openOrderModal(order) {
+function openOrderModal(order) {
     currentOrder = order;
     document.getElementById('orderModalTitle').textContent = 'Заявка от ' + order.buyer;
     document.getElementById('orderModalInfo').innerHTML = '<b>Сеанс:</b> ' + order.sessionName + '<br><b>Дата:</b> ' + order.sessionDate + '<br><b>Билетов:</b> ' + order.count + '<br><b>Статус:</b> ' + (order.status === 'accepted' ? 'Принята' : order.status === 'rejected' ? 'Отклонена' : 'Ожидает решения');
@@ -593,11 +570,16 @@ let cls = 'order-card';
   }
   function closeOrderModal() { document.getElementById('orderModal').classList.remove('active'); currentOrder = null; }
 
-  async function setOrderStatus(status) {
+  function setOrderStatus(status) {
     if (!currentOrder) return;
-    await dbSet('orders/' + currentOrder._key + '/status', status);
+    const data = loadStore();
+    const idx = data.orders.findIndex(function(o) { return o.id === currentOrder.id; });
+    if (idx === -1) { toast('Заявка не найдена'); return; }
+    data.orders[idx].status = status;
+    saveStore(data);
+    ordersCache = data.orders.slice();
+    renderOrders();
     closeOrderModal();
-    await loadAll();
   }
 
   function renderUsers() {
@@ -612,52 +594,68 @@ let cls = 'order-card';
       const u = usersCache[k];
       const row = document.createElement('div');
       row.className = 'user-row';
-      row.innerHTML = '<div class="info"><b>' + u.login + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов</div><div class="actions"><button class="btn-small add">+ Алмазы</button><button class="btn-small minus">− Забрать</button></div>';
-      row.querySelector('.add').onclick = function() { changeBalance(k, 1); };
-      row.querySelector('.minus').onclick = function() { changeBalance(k, -1); };
+      let actionsHtml = '';
+      if (isAdmin) {
+        actionsHtml = '<div class="actions"><button class="btn-small add">+ Алмазы</button><button class="btn-small minus">− Забрать</button></div>';
+      }
+      row.innerHTML = '<div class="info"><b>' + (u.name  k) + '</b><br>Баланс: ' + (u.balance  0) + ' алмазов</div>' + actionsHtml;
+      if (isAdmin) {
+        row.querySelector('.add').onclick = function() { changeBalance(k, 1); };
+        row.querySelector('.minus').onclick = function() { changeBalance(k, -1); };
+      }
       list.appendChild(row);
     });
   }
 
-  async function changeBalance(userKey, sign) {
+  function changeBalance(userKey, sign) {
+    if (!isAdmin) { toast('Только администратор может менять баланс'); return; }
     const u = usersCache[userKey];
     if (!u) return;
-    const valStr = prompt((sign > 0 ? 'Сколько положить алмазов для ' : 'Сколько забрать алмазов у ') + u.login + '?', '10');
+    const valStr = prompt((sign > 0 ? 'Сколько положить алмазов для ' : 'Сколько забрать алмазов у ') + (u.name || userKey) + '?', '10');
     if (valStr === null) return;
     const val = parseInt(valStr, 10);
-    if (!val || val < 1) { alert('Введите число больше 0'); return; }
-    let newBal = (u.balance || 0) + sign * val;
+    if (!val || val < 1) { toast('Введите число больше 0'); return; }
+    const data = loadStore();
+    if (!data.users[userKey]) { toast('Пользователь не найден'); return; }
+    let newBal = (data.users[userKey].balance || 0) + sign * val;
     if (newBal < 0) newBal = 0;
-    await dbSet('users/' + encodeURIComponent(userKey) + '/balance', newBal);
-    await loadAll();
+    data.users[userKey].balance = newBal;
+    saveStore(data);
+    usersCache = data.users;
+    renderUsers();
+    renderBalance();
+    toast('Баланс обновлён');
   }
 
   window.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('loginBtn').onclick = function() { openAuth('login'); };
-    document.getElementById('registerBtn').onclick = function() { openAuth('register'); };
-    document.getElementById('userBtn').onclick = function() {
-      alert('Вы вошли как ' + (currentUser ? currentUser.login : '') + '\nБаланс: ' + (currentUser ? currentUser.balance : 0) + ' алмазов');
-    };
-    document.getElementById('userLogoutBtn').onclick = logoutUser;
-    document.getElementById('cancelAuthBtn').onclick = closeAuth;
+    initMyId();
+    loadAll();
 
-document.getElementById('submitAuthBtn').onclick = submitAuth;
-    document.getElementById('switchAuthLink').onclick = function(e) { e.preventDefault(); openAuth(authMode === 'register' ? 'login' : 'register'); };
+    document.getElementById('loginBtn').onclick = function() {
+      if (isAdmin) logoutAdmin();
+      else openLogin();
+    };
+    document.getElementById('cancelLoginBtn').onclick = closeLogin;
+    document.getElementById('loginSubmitBtn').onclick = tryLogin;
+
+    document.getElementById('balanceOval').onclick = function() {
+      const me = getMe();
+      toast('Ваш баланс: ' + (me.balance || 0) + ' алмазов. Пополнить может только администратор.');
+    };
+
     document.getElementById('ordersBtn').onclick = openOrders;
+    document.getElementById('closeOrdersBtn').onclick = closeOrders;
+    document.getElementById('createSessionBtn').onclick = createSession;
+
     document.getElementById('cancelSessionBtn').onclick = closeSessionModal;
     document.getElementById('payBtn').onclick = payTicket;
-    document.getElementById('createSessionBtn').onclick = createSession;
-    document.getElementById('closeOrdersBtn').onclick = closeOrders;
-    document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
+
+document.getElementById('acceptOrderBtn').onclick = function() { setOrderStatus('accepted'); };
     document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
     document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
-    document.getElementById('sendReviewBtn').onclick = sendReview;
-    document.getElementById('cancelBalanceBtn').onclick = closeBalanceModal;
-    document.getElementById('confirmBalanceBtn').onclick = confirmBalance;
-    document.getElementById('refreshUsersBtn').onclick = function() { loadAll().then(function() { alert('Список обновлён'); }); };
 
-    loadAll();
-    setInterval(loadAll, 3000);
+    document.getElementById('sendReviewBtn').onclick = sendReview;
+    document.getElementById('refreshUsersBtn').onclick = function() { loadAll(); toast('Список обновлён'); };
   });
 </script>
 
