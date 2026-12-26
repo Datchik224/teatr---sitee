@@ -61,10 +61,16 @@
     cursor: pointer; width: 100%; margin-bottom: 18px;
   }
   .btn-review:hover { background: #3a90bd; }
-  .review-item { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .review-item { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; position: relative; }
   .review-item .author { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
   .review-item .text { font-size: 15px; opacity: 0.95; line-height: 1.4; }
   .review-item .time { font-size: 12px; opacity: 0.7; margin-top: 6px; }
+  .review-delete-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: #d9534f; color: #fff; border: none;
+    padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .review-delete-btn:hover { background: #c9302c; }
   .modal-overlay {
     display: none; position: fixed; inset: 0;
     background: rgba(0,0,0,0.55); align-items: center;
@@ -256,6 +262,18 @@
   </div>
 </div>
 
+<!-- ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ОТЗЫВА -->
+<div id="reviewDeleteModal" class="modal-overlay" style="z-index:400;">
+  <div class="modal">
+    <h3>Точно удалить?</h3>
+    <p>Отзыв будет удалён у всех.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="reviewDeleteNo">Нет — оставить</button>
+      <button class="btn-pay" id="reviewDeleteYes" style="background:#d9534f;">Да — удалить у всех</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const ADMIN_CODE = '22122014';
   const DB_URL = 'https://teatr123-75f69-default-rtdb.firebaseio.com';
@@ -264,8 +282,8 @@
   let currentOrder = null;
   let myId = null;
   let isAdmin = false;
+  let currentReviewToDelete = null;
 
-  // ==== УСТРОЙСТВО (ID) ====
   const USER_ID_KEY = 'teatrUserId';
   const memoryStore = {};
   function storageGet(key) {
@@ -294,7 +312,6 @@
     myId = id;
   }
 
-  // ==== FIREBASE REST ====
   function fbGet(path, callback) {
     try {
       const xhr = new XMLHttpRequest();
@@ -340,7 +357,6 @@
     return Object.keys(obj).map(k => Object.assign({ _key: k }, obj[k]));
   }
 
-  // ==== КЭШИ ====
   let usersCache = {};
   let sessionsCache = [];
   let ordersCache = [];
@@ -424,7 +440,38 @@
       const div = document.createElement('div');
       div.className = 'review-item';
       div.innerHTML = '<div class="author">' + r.author + '</div><div class="text">' + r.text + '</div><div class="time">' + r.createdAt + '</div>';
+
+      if (isAdmin) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'review-delete-btn';
+        delBtn.textContent = 'Удалить';
+        delBtn.onclick = function(ev) {
+          ev.stopPropagation();
+          askDeleteReview(r);
+        };
+        div.appendChild(delBtn);
+      }
+
       list.appendChild(div);
+    });
+  }
+
+  function askDeleteReview(r) {
+    currentReviewToDelete = r;
+    document.getElementById('reviewDeleteModal').classList.add('active');
+  }
+  function cancelDeleteReview() {
+    currentReviewToDelete = null;
+    document.getElementById('reviewDeleteModal').classList.remove('active');
+  }
+  function confirmDeleteReview() {
+    if (!currentReviewToDelete) { cancelDeleteReview(); return; }
+    const id = currentReviewToDelete._key || currentReviewToDelete.id;
+    fbSet('reviews/' + id, null, function(res) {
+      if (!res.ok) { alert('Ошибка удаления (код ' + res.status + ')'); return; }
+      reviewsCache = reviewsCache.filter(function(x) { return (x._key || x.id) !== id; });
+      cancelDeleteReview();
+      renderReviews();
     });
   }
 
@@ -441,7 +488,7 @@
       if (!res.ok) { alert('Ошибка отправки отзыва (код ' + res.status + ')'); return; }
       authorEl.value = '';
       textEl.value = '';
-      reviewsCache.push(rev);
+      reviewsCache.push(Object.assign({ _key: String(rev.id) }, rev));
       renderReviews();
       alert('Спасибо за отзыв!');
     });
@@ -492,7 +539,7 @@
     };
     fbSet('orders/' + order.id, order, function(res) {
       if (!res.ok) { alert('Ошибка отправки заявки (код ' + res.status + ')'); return; }
-      ordersCache.push(order);
+      ordersCache.push(Object.assign({ _key: String(order.id) }, order));
       renderOrders();
       alert('Заявка отправлена! Списано ' + total + ' алмазов.');
       closeSessionModal();
@@ -511,6 +558,7 @@
       closeLogin();
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
+      renderReviews();
       openOrders();
     } else {
       alert('Неверный код');
@@ -522,6 +570,7 @@
     isAdmin = false;
     document.getElementById('ordersBtn').classList.remove('visible');
     document.getElementById('loginBtn').textContent = 'Вход';
+    renderReviews();
     closeOrders();
   }
   function cancelLogout() { document.getElementById('logoutModal').classList.remove('active'); }
@@ -566,7 +615,7 @@
     const s = { id: Date.now(), name: name, date: date, price: price, desc: desc || 'Описание не указано.' };
     fbSet('sessions/' + s.id, s, function(res) {
       if (!res.ok) { alert('Ошибка создания сеанса (код ' + res.status + ')'); return; }
-      sessionsCache.push(s);
+      sessionsCache.push(Object.assign({ _key: String(s.id) }, s));
       sessionsCache.sort((a,b)=>(a.id||0)-(b.id||0));
       document.getElementById('newSessionName').value = '';
       document.getElementById('newSessionDate').value = '';
@@ -737,6 +786,9 @@
     document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
     document.getElementById('sendReviewBtn').onclick = sendReview;
     document.getElementById('refreshUsersBtn').onclick = function() { loadAll(); };
+
+    document.getElementById('reviewDeleteNo').onclick = cancelDeleteReview;
+    document.getElementById('reviewDeleteYes').onclick = confirmDeleteReview;
   });
 </script>
 
