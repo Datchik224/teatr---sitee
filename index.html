@@ -42,11 +42,17 @@
     padding: 16px 20px; margin-bottom: 12px; cursor: pointer;
     transition: background 0.15s, transform 0.1s;
     display: flex; justify-content: space-between; align-items: center;
+    gap: 12px;
   }
   .session-item:hover { background: rgba(255,255,255,0.3); transform: translateX(4px); }
+  .session-item .session-thumb {
+    width: 60px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0;
+    background: rgba(255,255,255,0.2);
+  }
+  .session-item .session-text { flex: 1; min-width: 0; }
   .session-item .name { font-size: 18px; font-weight: 600; }
   .session-item .date { font-size: 14px; opacity: 0.85; margin-top: 4px; }
-  .session-item .price { font-size: 18px; font-weight: 700; }
+  .session-item .price { font-size: 18px; font-weight: 700; white-space: nowrap; }
   .empty-sessions, .empty-reviews { color: rgba(255,255,255,0.8); text-align: center; padding: 20px; }
   .review-form input, .review-form textarea {
     width: 100%; padding: 12px; margin-bottom: 10px;
@@ -118,10 +124,12 @@
     background: #f4f8fb; border-left: 4px solid #1e6fa8;
     border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
     cursor: pointer; transition: background 0.15s;
+    display: flex; gap: 12px; align-items: center;
   }
   .order-card:hover { background: #e6f0f8; }
   .order-card.accepted { border-left-color: #2e8b57; }
   .order-card.rejected { border-left-color: #d9534f; }
+  .order-card .admin-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
   .order-card .row { font-size: 15px; color: #333; margin-bottom: 4px; }
   .order-card .row b { color: #1e6fa8; }
   .order-card .status { font-size: 13px; color: #888; margin-top: 6px; }
@@ -132,6 +140,8 @@
   .btn-close-orders:hover { background: #155a8a; }
   .delete-btn { background: #d9534f; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
   .delete-btn:hover { background: #c9302c; }
+  .edit-btn { background: #1e6fa8; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; margin-left: 6px; }
+  .edit-btn:hover { background: #155a8a; }
   .btn-accept { flex: 1; background: #2e8b57; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
   .btn-accept:hover { background: #236b43; }
   .btn-reject { flex: 1; background: #d9534f; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; cursor: pointer; }
@@ -150,6 +160,15 @@
   .btn-small.minus { background: #d9534f; }
   .btn-small.minus:hover { background: #c9302c; }
   #orderModal { z-index: 300; }
+  .session-preview {
+    max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; display: none;
+  }
+  .image-btn {
+    background: #1e6fa8; color: #fff; border: none; padding: 10px 18px;
+    border-radius: 8px; font-size: 15px; cursor: pointer;
+  }
+  .image-btn:hover { background: #155a8a; }
+  #modalVideo { max-width: 100%; max-height: 250px; border-radius: 8px; margin: 10px 0; }
 </style>
 </head>
 <body>
@@ -187,6 +206,8 @@
     <p id="modalDesc"></p>
     <div class="meta" id="modalDate"></div>
     <div class="meta" id="modalPrice"></div>
+    <img id="modalImage" style="max-width:100%; max-height:200px; border-radius:8px; margin:10px 0; display:none;" />
+    <video id="modalVideo" controls style="display:none;"></video>
     <input type="text" id="buyerName" placeholder="Ваше имя" />
     <input type="number" id="ticketCount" placeholder="Количество билетов" min="1" value="1" />
     <div class="modal-actions">
@@ -217,12 +238,25 @@
     </div>
     <div id="ordersTab" class="tab-content active"><div id="ordersList"></div></div>
     <div id="sessionsTab" class="tab-content">
-      <h3>Создать сеанс</h3>
+      <h3 id="sessionFormTitle">Создать сеанс</h3>
       <div class="form-group"><label>Название</label><input type="text" id="newSessionName" placeholder="Например: Спектакль «Гамлет»" /></div>
       <div class="form-group"><label>Дата и время</label><input type="text" id="newSessionDate" placeholder="Например: Сегодня, 19:00" /></div>
       <div class="form-group"><label>Цена (в алмазах)</label><input type="text" id="newSessionPrice" placeholder="Например: 50" /></div>
       <div class="form-group"><label>Описание</label><textarea id="newSessionDesc" placeholder="Описание спектакля..."></textarea></div>
-      <button class="btn-create" id="createSessionBtn">Создать сеанс</button>
+      <div class="form-group">
+        <label>Картинка</label>
+        <button type="button" class="image-btn" id="chooseImageBtn">Выбрать картинку</button>
+        <input type="file" id="newSessionImage" accept="image/*" style="display:none;" />
+        <img id="newSessionImagePreview" class="session-preview" />
+      </div>
+      <div class="form-group">
+        <label>Видео</label>
+        <button type="button" class="image-btn" id="chooseVideoBtn">Выбрать видео</button>
+        <input type="file" id="newSessionVideo" accept="video/*" style="display:none;" />
+        <video id="newSessionVideoPreview" class="session-preview" controls style="display:none;"></video>
+      </div>
+      <button class="btn-create" id="createSessionBtn">Сохранить сеанс</button>
+      <button class="btn-cancel" id="cancelEditSessionBtn" style="display:none; width:100%; margin-bottom:10px;">Отменить редактирование</button>
       <h3>Созданные сеансы</h3>
       <div id="sessionsAdminList"></div>
     </div>
@@ -262,7 +296,6 @@
   </div>
 </div>
 
-<!-- ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ОТЗЫВА -->
 <div id="reviewDeleteModal" class="modal-overlay" style="z-index:400;">
   <div class="modal">
     <h3>Точно удалить?</h3>
@@ -283,6 +316,9 @@
   let myId = null;
   let isAdmin = false;
   let currentReviewToDelete = null;
+  let editingSessionId = null;
+  let newSessionImageData = '';
+  let newSessionVideoData = '';
 
   const USER_ID_KEY = 'teatrUserId';
   const memoryStore = {};
@@ -316,7 +352,7 @@
     try {
       const xhr = new XMLHttpRequest();
       xhr.open('GET', DB_URL + '/' + path + '.json', true);
-      xhr.timeout = 10000;
+      xhr.timeout = 15000;
       xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
           if (xhr.status >= 200 && xhr.status < 300) {
@@ -336,7 +372,7 @@
     try {
       const xhr = new XMLHttpRequest();
       xhr.open('PUT', DB_URL + '/' + path + '.json', true);
-      xhr.timeout = 10000;
+      xhr.timeout = 20000;
       xhr.setRequestHeader('Content-Type', 'application/json');
       xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
@@ -422,7 +458,15 @@
     sessionsCache.forEach(function(s) {
       const div = document.createElement('div');
       div.className = 'session-item';
-      div.innerHTML = '<div><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + '</div>';
+
+      let imgHtml = '';
+      if (s.image) {
+        imgHtml = '<img class="session-thumb" src="' + s.image + '" alt="">';
+      }
+
+      div.innerHTML = imgHtml +
+        '<div class="session-text"><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div>' +
+        '<div class="price">' + s.price + '</div>';
       div.onclick = function() { openSessionModal(s); };
       list.appendChild(div);
     });
@@ -500,12 +544,30 @@
     document.getElementById('modalDesc').textContent = session.desc;
     document.getElementById('modalDate').textContent = 'Дата: ' + session.date;
     document.getElementById('modalPrice').textContent = 'Цена: ' + session.price;
+    const imgEl = document.getElementById('modalImage');
+    if (session.image) {
+      imgEl.src = session.image;
+      imgEl.style.display = 'block';
+    } else {
+      imgEl.src = '';
+      imgEl.style.display = 'none';
+    }
+    const videoEl = document.getElementById('modalVideo');
+    if (session.video) {
+      videoEl.src = session.video;
+      videoEl.style.display = 'block';
+    } else {
+      videoEl.src = '';
+      videoEl.style.display = 'none';
+    }
     const me = getMe();
     document.getElementById('buyerName').value = (me.name && me.name !== myId) ? me.name : '';
     document.getElementById('ticketCount').value = 1;
     document.getElementById('sessionModal').classList.add('active');
   }
   function closeSessionModal() {
+    const videoEl = document.getElementById('modalVideo');
+    if (videoEl) { try { videoEl.pause(); } catch(e) {} }
     document.getElementById('sessionModal').classList.remove('active');
     currentSession = null;
   }
@@ -534,6 +596,7 @@
     const order = {
       id: Date.now(), buyer: name, buyerKey: userKey,
       sessionName: currentSession.name, sessionDate: currentSession.date,
+      sessionImage: currentSession.image || '',
       count: count, total: total, status: 'pending',
       createdAt: new Date().toLocaleString('ru-RU')
     };
@@ -600,10 +663,92 @@
     sessionsCache.forEach(function(s) {
       const card = document.createElement('div');
       card.className = 'order-card';
-      card.innerHTML = '<div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + '</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="delete-btn">Удалить</button>';
-      card.querySelector('.delete-btn').onclick = function(ev) { ev.stopPropagation(); deleteSession(s.id); };
+      let imgHtml = '';
+      if (s.image) {
+        imgHtml = '<img class="admin-thumb" src="' + s.image + '" alt="">';
+      }
+      card.innerHTML = imgHtml + '<div style="flex:1"><div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + '</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="edit-btn">Редактировать</button><button class="delete-btn">Удалить</button></div>';
+      card.querySelector('.edit-btn').onclick = function(ev) { ev.stopPropagation(); startEditSession(s); };
+      card.querySelector('.delete-btn').onclick = function(ev) { ev.stopPropagation(); deleteSession(s._key || s.id); };
       list.appendChild(card);
     });
+  }
+
+  document.getElementById('chooseImageBtn').onclick = function() {
+    document.getElementById('newSessionImage').click();
+  };
+  document.getElementById('chooseVideoBtn').onclick = function() {
+    document.getElementById('newSessionVideo').click();
+  };
+
+  document.getElementById('newSessionImage').onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) { newSessionImageData = ''; document.getElementById('newSessionImagePreview').style.display = 'none'; return; }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      newSessionImageData = ev.target.result;
+      const prev = document.getElementById('newSessionImagePreview');
+      prev.src = newSessionImageData;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  };
+
+  document.getElementById('newSessionVideo').onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) { newSessionVideoData = ''; document.getElementById('newSessionVideoPreview').style.display = 'none'; return; }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Видео слишком большое (макс 5 МБ). Выберите файл поменьше.');
+      document.getElementById('newSessionVideo').value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      newSessionVideoData = ev.target.result;
+      const prev = document.getElementById('newSessionVideoPreview');
+      prev.src = newSessionVideoData;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  };
+
+  function startEditSession(s) {
+    editingSessionId = s._key || s.id;
+    document.getElementById('sessionFormTitle').textContent = 'Редактировать сеанс';
+    document.getElementById('newSessionName').value = s.name || '';
+    document.getElementById('newSessionDate').value = s.date || '';
+    document.getElementById('newSessionPrice').value = s.price || '';
+    document.getElementById('newSessionDesc').value = s.desc || '';
+    newSessionImageData = s.image || '';
+    newSessionVideoData = s.video || '';
+
+    const imgPrev = document.getElementById('newSessionImagePreview');
+    if (newSessionImageData) { imgPrev.src = newSessionImageData; imgPrev.style.display = 'block'; }
+    else { imgPrev.style.display = 'none'; }
+
+    const vidPrev = document.getElementById('newSessionVideoPreview');
+    if (newSessionVideoData) { vidPrev.src = newSessionVideoData; vidPrev.style.display = 'block'; }
+    else { vidPrev.style.display = 'none'; }
+
+    document.getElementById('cancelEditSessionBtn').style.display = 'block';
+    document.getElementById('createSessionBtn').textContent = 'Сохранить изменения';
+  }
+
+  function cancelEdit() {
+    editingSessionId = null;
+    document.getElementById('sessionFormTitle').textContent = 'Создать сеанс';
+    document.getElementById('newSessionName').value = '';
+    document.getElementById('newSessionDate').value = '';
+    document.getElementById('newSessionPrice').value = '';
+    document.getElementById('newSessionDesc').value = '';
+    document.getElementById('newSessionImage').value = '';
+    document.getElementById('newSessionVideo').value = '';
+    document.getElementById('newSessionImagePreview').style.display = 'none';
+    document.getElementById('newSessionVideoPreview').style.display = 'none';
+    newSessionImageData = '';
+    newSessionVideoData = '';
+    document.getElementById('cancelEditSessionBtn').style.display = 'none';
+    document.getElementById('createSessionBtn').textContent = 'Создать сеанс';
   }
 
   function createSession() {
@@ -612,25 +757,39 @@
     const price = document.getElementById('newSessionPrice').value.trim();
     const desc = document.getElementById('newSessionDesc').value.trim();
     if (!name || !date || !price) { alert('Заполните название, дату и цену'); return; }
-    const s = { id: Date.now(), name: name, date: date, price: price, desc: desc || 'Описание не указано.' };
+
+    const isEditing = !!editingSessionId;
+    const s = {
+      id: isEditing ? Number(editingSessionId) : Date.now(),
+      name: name, date: date, price: price,
+      desc: desc || 'Описание не указано.',
+      image: newSessionImageData || '',
+      video: newSessionVideoData || ''
+    };
+
     fbSet('sessions/' + s.id, s, function(res) {
-      if (!res.ok) { alert('Ошибка создания сеанса (код ' + res.status + ')'); return; }
-      sessionsCache.push(Object.assign({ _key: String(s.id) }, s));
+      if (!res.ok) { alert('Ошибка сохранения сеанса (код ' + res.status + ')'); return; }
+
+      if (isEditing) {
+        const idx = sessionsCache.findIndex(function(x) { return String(x.id) === String(editingSessionId); });
+        if (idx !== -1) sessionsCache[idx] = Object.assign({ _key: String(s.id) }, s);
+      } else {
+        sessionsCache.push(Object.assign({ _key: String(s.id) }, s));
+      }
       sessionsCache.sort((a,b)=>(a.id||0)-(b.id||0));
-      document.getElementById('newSessionName').value = '';
-      document.getElementById('newSessionDate').value = '';
-      document.getElementById('newSessionPrice').value = '';
-      document.getElementById('newSessionDesc').value = '';
+
+      cancelEdit();
       renderSessionsAdmin();
       renderSessions();
-      alert('Сеанс создан и появился на главном экране!');
+      alert(isEditing ? 'Сеанс обновлён!' : 'Сеанс создан и появился на главном экране!');
     });
   }
 
   function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
-    fbSet('sessions/' + id, null, function() {
-      sessionsCache = sessionsCache.filter(function(s) { return s.id !== id; });
+    const key = String(id);
+    fbSet('sessions/' + key, null, function() {
+      sessionsCache = sessionsCache.filter(function(s) { return String(s._key || s.id) !== key; });
       renderSessionsAdmin();
       renderSessions();
     });
@@ -649,7 +808,13 @@
       if (o.status === 'accepted') { cls += ' accepted'; statusText = 'Принята'; statusCls = 'status accepted'; }
       if (o.status === 'rejected') { cls += ' rejected'; statusText = 'Отклонена'; statusCls = 'status rejected'; }
       card.className = cls;
-      card.innerHTML = '<div class="row"><b>Имя:</b> ' + o.buyer + '</div><div class="row"><b>Сеанс:</b> ' + o.sessionName + ' (' + o.sessionDate + ')</div><div class="row"><b>Билетов:</b> ' + o.count + '</div><div class="row"><b>Сумма:</b> ' + (o.total !== undefined ? o.total : '—') + ' алм.</div><div class="' + statusCls + '">' + statusText + ' • ' + o.createdAt + '</div>';
+
+      let imgHtml = '';
+      if (o.sessionImage) {
+        imgHtml = '<img class="admin-thumb" src="' + o.sessionImage + '" alt="">';
+      }
+
+      card.innerHTML = imgHtml + '<div style="flex:1"><div class="row"><b>Имя:</b> ' + o.buyer + '</div><div class="row"><b>Сеанс:</b> ' + o.sessionName + ' (' + o.sessionDate + ')</div><div class="row"><b>Билетов:</b> ' + o.count + '</div><div class="row"><b>Сумма:</b> ' + (o.total !== undefined ? o.total : '—') + ' алм.</div><div class="' + statusCls + '">' + statusText + ' • ' + o.createdAt + '</div></div>';
       card.onclick = function() { openOrderModal(o); };
       list.appendChild(card);
     });
@@ -778,6 +943,7 @@
     document.getElementById('cancelLoginBtn').onclick = closeLogin;
     document.getElementById('loginSubmitBtn').onclick = tryLogin;
     document.getElementById('createSessionBtn').onclick = createSession;
+    document.getElementById('cancelEditSessionBtn').onclick = cancelEdit;
     document.getElementById('closeOrdersBtn').onclick = closeOrders;
     document.getElementById('logoutYesBtn').onclick = confirmLogout;
     document.getElementById('logoutNoBtn').onclick = cancelLogout;
