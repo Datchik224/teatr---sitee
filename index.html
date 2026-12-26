@@ -143,6 +143,7 @@
   .btn-small:hover { background: #155a8a; }
   .btn-small.minus { background: #d9534f; }
   .btn-small.minus:hover { background: #c9302c; }
+  #orderModal { z-index: 300; }
 </style>
 </head>
 <body>
@@ -257,18 +258,15 @@
 
 <script>
   const ADMIN_CODE = '22122014';
-  const USER_ID_KEY = 'teatrUserId';
-  const USERS_KEY = 'teatrUsers';
-  const SESSIONS_KEY = 'theaterSessions';
-  const ORDERS_KEY = 'theaterOrders';
-  const REVIEWS_KEY = 'theaterReviews';
+  const DB_URL = 'https://teatr123-75f69-default-rtdb.firebaseio.com';
 
   let currentSession = null;
   let currentOrder = null;
   let myId = null;
   let isAdmin = false;
 
-  // ====== БЕЗОПАСНОЕ ХРАНИЛИЩЕ ======
+  // ==== УСТРОЙСТВО (ID) ====
+  const USER_ID_KEY = 'teatrUserId';
   const memoryStore = {};
   function storageGet(key) {
     try {
@@ -287,35 +285,6 @@
     } catch(e) {}
     memoryStore[key] = value;
   }
-
-  function getSessions() {
-    try { return JSON.parse(storageGet(SESSIONS_KEY) || '[]'); } catch(e) { return []; }
-  }
-  function saveSessions(arr) { storageSet(SESSIONS_KEY, JSON.stringify(arr)); }
-
-  function getOrders() {
-    try { return JSON.parse(storageGet(ORDERS_KEY) || '[]'); } catch(e) { return []; }
-  }
-  function saveOrders(arr) { storageSet(ORDERS_KEY, JSON.stringify(arr)); }
-
-  function getReviews() {
-    try { return JSON.parse(storageGet(REVIEWS_KEY) || '[]'); } catch(e) { return []; }
-  }
-  function saveReviews(arr) { storageSet(REVIEWS_KEY, JSON.stringify(arr)); }
-
-  function getUsers() {
-    try {
-      const raw = storageGet(USERS_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (d && typeof d === 'object') return d;
-      }
-    } catch(e) {}
-    return {};
-  }
-  function saveUsers(obj) { storageSet(USERS_KEY, JSON.stringify(obj)); }
-
-  // ====== МОЙ ID (свой у каждого) ======
   function initMyId() {
     let id = storageGet(USER_ID_KEY);
     if (!id) {
@@ -325,20 +294,89 @@
     myId = id;
   }
 
-  function getMe() {
-    const users = getUsers();
-    if (!users[myId]) {
-      users[myId] = { name: myId, balance: 0 };
-      saveUsers(users);
+  // ==== FIREBASE REST ====
+  function fbGet(path, callback) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', DB_URL + '/' + path + '.json', true);
+      xhr.timeout = 10000;
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { callback(JSON.parse(xhr.responseText)); }
+            catch(e) { callback(null); }
+          } else {
+            callback(null);
+          }
+        }
+      };
+      xhr.onerror = function() { callback(null); };
+      xhr.ontimeout = function() { callback(null); };
+      xhr.send();
+    } catch(e) { callback(null); }
+  }
+  function fbSet(path, val, callback) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', DB_URL + '/' + path + '.json', true);
+      xhr.timeout = 10000;
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (callback) callback({ ok: true, status: xhr.status });
+          } else {
+            if (callback) callback({ ok: false, status: xhr.status });
+          }
+        }
+      };
+      xhr.onerror = function() { if (callback) callback({ ok: false, status: 0 }); };
+      xhr.ontimeout = function() { if (callback) callback({ ok: false, status: 0 }); };
+      xhr.send(JSON.stringify(val));
+    } catch(e) { if (callback) callback({ ok: false, status: 0 }); }
+  }
+  function objToArr(obj) {
+    if (!obj) return [];
+    return Object.keys(obj).map(k => Object.assign({ _key: k }, obj[k]));
+  }
+
+  // ==== КЭШИ ====
+  let usersCache = {};
+  let sessionsCache = [];
+  let ordersCache = [];
+  let reviewsCache = [];
+
+  function loadAll() {
+    let done = 0;
+    function check() {
+      done++;
+      if (done >= 4) {
+        renderBalance();
+        renderSessions();
+        renderReviews();
+        renderOrders();
+        renderSessionsAdmin();
+        renderUsers();
+      }
     }
-    return users[myId];
+    fbGet('users', function(obj) { usersCache = obj || {}; check(); });
+    fbGet('sessions', function(obj) { sessionsCache = objToArr(obj).sort((a,b)=>(a.id||0)-(b.id||0)); check(); });
+    fbGet('orders', function(obj) { ordersCache = objToArr(obj); check(); });
+    fbGet('reviews', function(obj) { reviewsCache = objToArr(obj); check(); });
+  }
+
+  function getMe() {
+    if (!usersCache[myId]) {
+      usersCache[myId] = { name: myId, balance: 0 };
+      fbSet('users/' + myId, usersCache[myId]);
+    }
+    return usersCache[myId];
   }
 
   function findUserByName(name) {
-    const users = getUsers();
     const lname = name.toLowerCase();
-    for (const k in users) {
-      if ((users[k].name || '').toLowerCase() === lname) return { key: k, user: users[k] };
+    for (const k in usersCache) {
+      if ((usersCache[k].name || '').toLowerCase() === lname) return { key: k, user: usersCache[k] };
     }
     return null;
   }
@@ -346,9 +384,8 @@
   function ensureUser(name) {
     const found = findUserByName(name);
     if (found) return found.key;
-    const users = getUsers();
-    users[myId] = { name: name, balance: (users[myId] && users[myId].balance) || 0 };
-    saveUsers(users);
+    usersCache[myId] = { name: name, balance: (usersCache[myId] && usersCache[myId].balance) || 0 };
+    fbSet('users/' + myId, usersCache[myId]);
     return myId;
   }
 
@@ -358,23 +395,18 @@
     if (el) el.textContent = 'Баланс: ' + (me.balance || 0) + ' алмазов';
   }
 
-  // ====== ГЛАВНЫЙ ЭКРАН ======
   function renderSessions() {
     const list = document.getElementById('sessionsList');
     if (!list) return;
-    const sessions = getSessions();
     list.innerHTML = '';
-    if (sessions.length === 0) {
+    if (sessionsCache.length === 0) {
       list.innerHTML = '<div class="empty-sessions">Пока нет сеансов. Администратор скоро добавит их.</div>';
       return;
     }
-    sessions.forEach(function(s) {
+    sessionsCache.forEach(function(s) {
       const div = document.createElement('div');
       div.className = 'session-item';
-      div.innerHTML =
-        '<div><div class="name">' + s.name + '</div>' +
-        '<div class="date">' + s.date + '</div></div>' +
-        '<div class="price">' + s.price + '</div>';
+      div.innerHTML = '<div><div class="name">' + s.name + '</div><div class="date">' + s.date + '</div></div><div class="price">' + s.price + '</div>';
       div.onclick = function() { openSessionModal(s); };
       list.appendChild(div);
     });
@@ -383,19 +415,15 @@
   function renderReviews() {
     const list = document.getElementById('reviewsList');
     if (!list) return;
-    const reviews = getReviews();
     list.innerHTML = '';
-    if (reviews.length === 0) {
+    if (reviewsCache.length === 0) {
       list.innerHTML = '<div class="empty-reviews">Отзывов пока нет. Будьте первым!</div>';
       return;
     }
-    reviews.slice().reverse().forEach(function(r) {
+    reviewsCache.slice().sort((a,b)=>(b.id||0)-(a.id||0)).forEach(function(r) {
       const div = document.createElement('div');
       div.className = 'review-item';
-      div.innerHTML =
-        '<div class="author">' + r.author + '</div>' +
-        '<div class="text">' + r.text + '</div>' +
-        '<div class="time">' + r.createdAt + '</div>';
+      div.innerHTML = '<div class="author">' + r.author + '</div><div class="text">' + r.text + '</div><div class="time">' + r.createdAt + '</div>';
       list.appendChild(div);
     });
   }
@@ -407,20 +435,16 @@
     const text = textEl.value.trim();
     if (!author) { alert('Введите ваше имя'); return; }
     if (!text) { alert('Напишите отзыв'); return; }
-
-    // Сохраняем/находим человека в базе
     ensureUser(author);
-
-    const reviews = getReviews();
-    reviews.push({
-      id: Date.now(), author: author, text: text,
-      createdAt: new Date().toLocaleString('ru-RU')
+    const rev = { id: Date.now(), author: author, text: text, createdAt: new Date().toLocaleString('ru-RU') };
+    fbSet('reviews/' + rev.id, rev, function(res) {
+      if (!res.ok) { alert('Ошибка отправки отзыва (код ' + res.status + ')'); return; }
+      authorEl.value = '';
+      textEl.value = '';
+      reviewsCache.push(rev);
+      renderReviews();
+      alert('Спасибо за отзыв!');
     });
-    saveReviews(reviews);
-    authorEl.value = '';
-    textEl.value = '';
-    renderReviews();
-    alert('Спасибо за отзыв!');
   }
 
   function openSessionModal(session) {
@@ -451,30 +475,30 @@
     const total = priceNumber * count;
 
     const userKey = ensureUser(name);
-    const users = getUsers();
-    const user = users[userKey];
+    const user = usersCache[userKey];
     if ((user.balance || 0) < total) {
       alert('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (user.balance || 0));
       return;
     }
     user.balance -= total;
-    saveUsers(users);
+    fbSet('users/' + userKey + '/balance', user.balance);
+    renderBalance();
 
-    const orders = getOrders();
-    orders.push({
-      id: Date.now(), buyer: name,
+    const order = {
+      id: Date.now(), buyer: name, buyerKey: userKey,
       sessionName: currentSession.name, sessionDate: currentSession.date,
       count: count, total: total, status: 'pending',
       createdAt: new Date().toLocaleString('ru-RU')
+    };
+    fbSet('orders/' + order.id, order, function(res) {
+      if (!res.ok) { alert('Ошибка отправки заявки (код ' + res.status + ')'); return; }
+      ordersCache.push(order);
+      renderOrders();
+      alert('Заявка отправлена! Списано ' + total + ' алмазов.');
+      closeSessionModal();
     });
-    saveOrders(orders);
-
-    renderBalance();
-    alert('Заявка отправлена! Списано ' + total + ' алмазов.');
-    closeSessionModal();
   }
 
-  // ====== ВХОД/ВЫХОД ======
   function openLogin() {
     document.getElementById('adminCodeInput').value = '';
     document.getElementById('loginModal').classList.add('active');
@@ -502,17 +526,10 @@
   }
   function cancelLogout() { document.getElementById('logoutModal').classList.remove('active'); }
 
-  // ====== АДМИНКА ======
   function openOrders() {
-    try {
-      renderOrders();
-      renderSessionsAdmin();
-      renderUsers();
-      switchTab('orders');
-      document.getElementById('ordersOverlay').classList.add('active');
-    } catch (e) {
-      alert('Ошибка открытия панели: ' + e.message);
-    }
+    loadAll();
+    switchTab('orders');
+    document.getElementById('ordersOverlay').classList.add('active');
   }
   function closeOrders() { document.getElementById('ordersOverlay').classList.remove('active'); }
 
@@ -529,10 +546,9 @@
   function renderSessionsAdmin() {
     const list = document.getElementById('sessionsAdminList');
     if (!list) return;
-    const sessions = getSessions();
     list.innerHTML = '';
-    if (sessions.length === 0) { list.innerHTML = '<div class="empty">Сеансов пока нет</div>'; return; }
-    sessions.forEach(function(s) {
+    if (sessionsCache.length === 0) { list.innerHTML = '<div class="empty">Сеансов пока нет</div>'; return; }
+    sessionsCache.forEach(function(s) {
       const card = document.createElement('div');
       card.className = 'order-card';
       card.innerHTML = '<div class="row"><b>' + s.name + '</b></div><div class="row">' + s.date + ' — ' + s.price + '</div><div class="row" style="font-size:13px;color:#666;">' + s.desc + '</div><button class="delete-btn">Удалить</button>';
@@ -547,34 +563,36 @@
     const price = document.getElementById('newSessionPrice').value.trim();
     const desc = document.getElementById('newSessionDesc').value.trim();
     if (!name || !date || !price) { alert('Заполните название, дату и цену'); return; }
-    const sessions = getSessions();
-    sessions.push({ id: Date.now(), name: name, date: date, price: price, desc: desc || 'Описание не указано.' });
-    saveSessions(sessions);
-    document.getElementById('newSessionName').value = '';
-    document.getElementById('newSessionDate').value = '';
-    document.getElementById('newSessionPrice').value = '';
-    document.getElementById('newSessionDesc').value = '';
-    renderSessionsAdmin();
-    renderSessions();
-    alert('Сеанс создан и появился на главном экране!');
+    const s = { id: Date.now(), name: name, date: date, price: price, desc: desc || 'Описание не указано.' };
+    fbSet('sessions/' + s.id, s, function(res) {
+      if (!res.ok) { alert('Ошибка создания сеанса (код ' + res.status + ')'); return; }
+      sessionsCache.push(s);
+      sessionsCache.sort((a,b)=>(a.id||0)-(b.id||0));
+      document.getElementById('newSessionName').value = '';
+      document.getElementById('newSessionDate').value = '';
+      document.getElementById('newSessionPrice').value = '';
+      document.getElementById('newSessionDesc').value = '';
+      renderSessionsAdmin();
+      renderSessions();
+      alert('Сеанс создан и появился на главном экране!');
+    });
   }
 
   function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
-    let sessions = getSessions();
-    sessions = sessions.filter(function(s) { return s.id !== id; });
-    saveSessions(sessions);
-    renderSessionsAdmin();
-    renderSessions();
+    fbSet('sessions/' + id, null, function() {
+      sessionsCache = sessionsCache.filter(function(s) { return s.id !== id; });
+      renderSessionsAdmin();
+      renderSessions();
+    });
   }
 
   function renderOrders() {
     const list = document.getElementById('ordersList');
     if (!list) return;
-    const orders = getOrders();
     list.innerHTML = '';
-    if (orders.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
-    orders.slice().reverse().forEach(function(o) {
+    if (ordersCache.length === 0) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
+    ordersCache.slice().sort((a,b)=>(b.id||0)-(a.id||0)).forEach(function(o) {
       const card = document.createElement('div');
       let cls = 'order-card';
       let statusText = 'Ожидает решения';
@@ -591,34 +609,74 @@
   function openOrderModal(order) {
     currentOrder = order;
     document.getElementById('orderModalTitle').textContent = 'Заявка от ' + order.buyer;
-    document.getElementById('orderModalInfo').innerHTML = '<b>Сеанс:</b> ' + order.sessionName + '<br><b>Дата:</b> ' + order.sessionDate + '<br><b>Билетов:</b> ' + order.count + '<br><b>Статус:</b> ' + (order.status === 'accepted' ? 'Принята' : order.status === 'rejected' ? 'Отклонена' : 'Ожидает решения');
+    document.getElementById('orderModalInfo').innerHTML = '<b>Сеанс:</b> ' + order.sessionName + '<br><b>Дата:</b> ' + order.sessionDate + '<br><b>Билетов:</b> ' + order.count + '<br><b>Сумма:</b> ' + (order.total !== undefined ? order.total : '—') + ' алм.<br><b>Статус:</b> ' + (order.status === 'accepted' ? 'Принята' : order.status === 'rejected' ? 'Отклонена' : 'Ожидает решения');
     document.getElementById('orderModal').classList.add('active');
   }
-  function closeOrderModal() { document.getElementById('orderModal').classList.remove('active'); currentOrder = null; }
+  function closeOrderModal() {
+    document.getElementById('orderModal').classList.remove('active');
+    currentOrder = null;
+  }
 
   function setOrderStatus(status) {
     if (!currentOrder) return;
-    const orders = getOrders();
-    for (let i = 0; i < orders.length; i++) {
-      if (orders[i].id === currentOrder.id) { orders[i].status = status; break; }
+    const order = currentOrder;
+    const prevStatus = order.status;
+
+    if (status === 'rejected' && prevStatus !== 'rejected') {
+      const total = order.total || 0;
+      if (total > 0) {
+        let userKey = order.buyerKey;
+        if (!userKey || !usersCache[userKey]) {
+          const found = findUserByName(order.buyer);
+          if (found) userKey = found.key;
+        }
+        if (userKey && usersCache[userKey]) {
+          usersCache[userKey].balance = (usersCache[userKey].balance || 0) + total;
+          fbSet('users/' + userKey + '/balance', usersCache[userKey].balance);
+          renderBalance();
+        }
+      }
     }
-    saveOrders(orders);
-    closeOrderModal();
-    renderOrders();
+
+    if (status === 'accepted' && prevStatus === 'rejected') {
+      const total = order.total || 0;
+      if (total > 0) {
+        let userKey = order.buyerKey;
+        if (!userKey || !usersCache[userKey]) {
+          const found = findUserByName(order.buyer);
+          if (found) userKey = found.key;
+        }
+        if (userKey && usersCache[userKey]) {
+          if ((usersCache[userKey].balance || 0) < total) {
+            alert('У пользователя недостаточно алмазов для списания обратно: нужно ' + total + ', у него ' + (usersCache[userKey].balance || 0));
+            closeOrderModal();
+            return;
+          }
+          usersCache[userKey].balance -= total;
+          fbSet('users/' + userKey + '/balance', usersCache[userKey].balance);
+          renderBalance();
+        }
+      }
+    }
+
+    order.status = status;
+    fbSet('orders/' + order.id + '/status', status, function() {
+      closeOrderModal();
+      renderOrders();
+      renderUsers();
+    });
   }
 
-  // ====== ЛЮДИ ======
   function renderUsers() {
     const list = document.getElementById('usersList');
     const countEl = document.getElementById('usersCount');
     if (!list) return;
-    const users = getUsers();
-    const keys = Object.keys(users);
     list.innerHTML = '';
+    const keys = Object.keys(usersCache);
     if (countEl) countEl.textContent = 'Люди (' + keys.length + ')';
     if (keys.length === 0) { list.innerHTML = '<div class="empty">Пользователей пока нет</div>'; return; }
     keys.forEach(function(k) {
-      const u = users[k];
+      const u = usersCache[k];
       const row = document.createElement('div');
       row.className = 'user-row';
       let actionsHtml = '';
@@ -636,8 +694,7 @@
 
   function changeBalance(userKey, sign) {
     if (!isAdmin) { alert('Только администратор может менять баланс'); return; }
-    const users = getUsers();
-    const u = users[userKey];
+    const u = usersCache[userKey];
     if (!u) return;
     const valStr = prompt((sign > 0 ? 'Сколько положить алмазов для ' : 'Сколько забрать алмазов у ') + (u.name || userKey) + '?', '10');
     if (valStr === null) return;
@@ -646,9 +703,10 @@
     let newBal = (u.balance || 0) + sign * val;
     if (newBal < 0) newBal = 0;
     u.balance = newBal;
-    saveUsers(users);
-    renderUsers();
-    renderBalance();
+    fbSet('users/' + userKey + '/balance', newBal, function() {
+      renderUsers();
+      renderBalance();
+    });
   }
 
   function showBalanceInfo() {
@@ -656,12 +714,9 @@
     alert('Ваш баланс: ' + (me.balance || 0) + ' алмазов. Пополнить может только администратор.');
   }
 
-  // ====== СТАРТ ======
   window.addEventListener('DOMContentLoaded', function() {
     initMyId();
-    renderBalance();
-    renderSessions();
-    renderReviews();
+    loadAll();
 
     document.getElementById('balanceOval').onclick = showBalanceInfo;
     document.getElementById('loginBtn').onclick = function() {
@@ -681,7 +736,7 @@
     document.getElementById('rejectOrderBtn').onclick = function() { setOrderStatus('rejected'); };
     document.getElementById('closeOrderModalBtn').onclick = closeOrderModal;
     document.getElementById('sendReviewBtn').onclick = sendReview;
-    document.getElementById('refreshUsersBtn').onclick = function() { renderUsers(); };
+    document.getElementById('refreshUsersBtn').onclick = function() { loadAll(); };
   });
 </script>
 
