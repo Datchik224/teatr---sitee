@@ -757,12 +757,6 @@
     return null;
   }
 
-  function ensureUser(name) {
-    const me = getMe();
-    if (!me.name) me.name = name;
-    return myId;
-  }
-
   function logAction(action) {
     const id = String(Date.now() + Math.random());
     action.id = id;
@@ -2044,7 +2038,6 @@
       document.getElementById('loginBtn').textContent = 'Выйти';
     }
 
-    // Спрашиваем никнейм, если его ещё нет
     setTimeout(function() {
       if (!getNick()) openNickAsk();
     }, 500);
