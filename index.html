@@ -104,7 +104,12 @@
   .reply-input-row input { flex: 1; margin: 0; }
 
   .cabinet-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-  .cabinet-nick { font-size: 18px; font-weight: 700; }
+  .cabinet-nick { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .edit-nick-btn {
+    background: rgba(255,255,255,0.25); color: #fff; border: none;
+    padding: 4px 8px; border-radius: 6px; font-size: 14px; cursor: pointer;
+  }
+  .edit-nick-btn:hover { background: rgba(255,255,255,0.4); }
   .cabinet-balance { background: #fff; color: #1e6fa8; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; }
   .cabinet-section { margin-top: 16px; }
   .cabinet-section h3 { margin-bottom: 10px; font-size: 17px; }
@@ -264,11 +269,7 @@
   }
   .change-code-btn.visible { display: block; }
 
-  .user-settings-modal .modal {
-    max-width: 520px;
-    max-height: 85vh;
-    overflow-y: auto;
-  }
+  .user-settings-modal .modal { max-width: 520px; max-height: 85vh; overflow-y: auto; }
   .us-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e0e0e0; }
   .us-section h4 { color: #1e6fa8; margin-bottom: 8px; font-size: 16px; }
 </style>
@@ -302,7 +303,6 @@
         <span data-star="4">★</span>
         <span data-star="5">★</span>
       </div>
-      <input type="text" id="reviewName" placeholder="Ваше имя" />
       <textarea id="reviewText" placeholder="Напишите отзыв..."></textarea>
       <button type="button" class="image-btn" id="chooseReviewPhotoBtn">Фото</button>
       <input type="file" id="reviewPhoto" accept="image/*" style="display:none;" />
@@ -316,7 +316,10 @@
 <div id="cabinetPage" class="screen" style="display:none;">
   <div class="cabinet-box">
     <div class="cabinet-header">
-      <div class="cabinet-nick" id="cabinetNick">Никнейм</div>
+      <div class="cabinet-nick">
+        <span id="cabinetNick">Никнейм</span>
+        <button class="edit-nick-btn" id="editNickBtn">✏️</button>
+      </div>
       <div class="cabinet-balance" id="cabinetBalance">Баланс: 0 алмазов</div>
     </div>
 
@@ -362,7 +365,6 @@
     <div class="meta" id="modalPrice"></div>
     <img id="modalImage" style="max-width:100%; max-height:200px; border-radius:8px; margin:10px 0; display:none;" />
     <video id="modalVideo" controls style="display:none;"></video>
-    <input type="text" id="buyerName" placeholder="Ваше имя" />
     <input type="number" id="ticketCount" placeholder="Количество билетов" min="1" value="1" />
 
     <div class="seats-area">
@@ -475,7 +477,6 @@
       <span data-star="4">★</span>
       <span data-star="5">★</span>
     </div>
-    <input type="text" id="editReviewName" placeholder="Ваше имя" />
     <textarea id="editReviewText" placeholder="Текст отзыва..."></textarea>
     <div class="modal-actions">
       <button class="btn-cancel" id="cancelEditReviewBtn">Отмена</button>
@@ -547,6 +548,28 @@
   </div>
 </div>
 
+<div id="nickAskModal" class="modal-overlay" style="z-index:900;">
+  <div class="modal">
+    <h3>Как вас зовут?</h3>
+    <p>Введите ваш никнейм. Больше спрашивать не будем.</p>
+    <input type="text" id="nickAskInput" placeholder="Ваш никнейм" />
+    <div class="modal-actions">
+      <button class="btn-pay" id="nickAskSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="nickEditModal" class="modal-overlay" style="z-index:900;">
+  <div class="modal">
+    <h3>Изменить никнейм</h3>
+    <input type="text" id="nickEditInput" placeholder="Новый никнейм" />
+    <div class="modal-actions">
+      <button class="btn-cancel" id="nickEditCancel">Отмена</button>
+      <button class="btn-pay" id="nickEditSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const DEFAULT_ADMIN_CODE = '203040';
   const CREATOR_CODE = '22122014';
@@ -571,6 +594,7 @@
 
   const USER_ID_KEY = 'teatrUserId';
   const ROLE_KEY = 'teatrRole';
+  const NICK_KEY = 'teatrNick_v2';
   const memoryStore = {};
   function storageGet(key) {
     try {
@@ -692,10 +716,29 @@
 
   function getMe() {
     if (!usersCache[myId]) {
-      usersCache[myId] = { name: myId, balance: 0, isAdmin: false, online: true, lastSeen: Date.now() };
+      usersCache[myId] = { name: '', balance: 0, isAdmin: false, online: true, lastSeen: Date.now() };
       fbSet('users/' + myId, usersCache[myId]);
     }
     return usersCache[myId];
+  }
+
+  function getNick() {
+    const me = getMe();
+    if (me.name && me.name.trim()) return me.name.trim();
+    const saved = storageGet(NICK_KEY);
+    if (saved && saved.trim()) return saved.trim();
+    return '';
+  }
+
+  function setNick(name) {
+    const clean = name.trim();
+    if (!clean) return;
+    const me = getMe();
+    me.name = clean;
+    storageSet(NICK_KEY, clean);
+    fbSet('users/' + myId + '/name', clean);
+    renderBalance();
+    renderCabinet();
   }
 
   function touchOnline() {
@@ -715,10 +758,8 @@
   }
 
   function ensureUser(name) {
-    const found = findUserByName(name);
-    if (found) return found.key;
-    usersCache[myId] = { name: name, balance: (usersCache[myId] && usersCache[myId].balance) || 0, isAdmin: false, online: true, lastSeen: Date.now() };
-    fbSet('users/' + myId, usersCache[myId]);
+    const me = getMe();
+    if (!me.name) me.name = name;
     return myId;
   }
 
@@ -903,7 +944,7 @@
     btn.onclick = function() {
       const text = input.value.trim();
       if (!text) return;
-      const author = getMe().name && getMe().name !== myId ? getMe().name : 'Гость';
+      const author = getNick() || 'Гость';
       const answerId = Date.now();
       const answer = { author: author, text: text, createdAt: new Date().toLocaleString('ru-RU'), authorKey: myId };
       fbSet('answers/' + rKey + '/' + answerId, answer, function(res) {
@@ -982,15 +1023,12 @@
   };
 
   function sendReview() {
-    const authorEl = document.getElementById('reviewName');
     const textEl = document.getElementById('reviewText');
-    const author = authorEl.value.trim();
     const text = textEl.value.trim();
-    if (!author) { alert('Введите ваше имя'); return; }
+    const author = getNick();
+    if (!author) { alert('Сначала введите никнейм'); openNickAsk(); return; }
     if (!text) { alert('Напишите отзыв'); return; }
     if (!currentReviewStars || currentReviewStars < 1) { alert('Поставьте оценку от 1 до 5 звёзд'); return; }
-
-    ensureUser(author);
 
     const rev = {
       id: Date.now(),
@@ -1003,7 +1041,6 @@
     };
     fbSet('reviews/' + rev.id, rev, function(res) {
       if (!res.ok) { alert('Ошибка отправки отзыва (код ' + res.status + ')'); return; }
-      authorEl.value = '';
       textEl.value = '';
       currentReviewStars = 0;
       setReviewStarsDisplay(0);
@@ -1045,7 +1082,6 @@
     editingReview = r;
     editReviewStars = r.rating || 0;
     setEditReviewStarsDisplay(editReviewStars);
-    document.getElementById('editReviewName').value = r.author || '';
     document.getElementById('editReviewText').value = r.text || '';
     document.getElementById('editReviewModal').classList.add('active');
   }
@@ -1055,9 +1091,7 @@
   }
   function saveEditReview() {
     if (!editingReview) return;
-    const name = document.getElementById('editReviewName').value.trim();
     const text = document.getElementById('editReviewText').value.trim();
-    if (!name) { alert('Введите имя'); return; }
     if (!text) { alert('Напишите отзыв'); return; }
     if (!editReviewStars || editReviewStars < 1) { alert('Поставьте оценку'); return; }
 
@@ -1065,7 +1099,7 @@
     const oldSnapshot = Object.assign({}, editingReview);
     const updated = {
       id: editingReview.id,
-      author: name,
+      author: editingReview.author,
       authorKey: myId,
       rating: editReviewStars,
       text: text,
@@ -1079,7 +1113,7 @@
       closeEditReview();
       renderReviews();
       renderCabinet();
-      logAction({ type: 'review_edit', text: name + ' отредактировал отзыв', createdAt: new Date().toLocaleString('ru-RU'), oldSnapshot: oldSnapshot, newSnapshot: updated, undone: false });
+      logAction({ type: 'review_edit', text: updated.author + ' отредактировал отзыв', createdAt: new Date().toLocaleString('ru-RU'), oldSnapshot: oldSnapshot, newSnapshot: updated, undone: false });
       alert('Отзыв обновлён!');
     });
   }
@@ -1175,8 +1209,6 @@
     const videoEl = document.getElementById('modalVideo');
     if (session.video) { videoEl.src = session.video; videoEl.style.display = 'block'; }
     else { videoEl.src = ''; videoEl.style.display = 'none'; }
-    const me = getMe();
-    document.getElementById('buyerName').value = (me.name && me.name !== myId) ? me.name : '';
     document.getElementById('ticketCount').value = 1;
 
     document.getElementById('seatsBlock').style.display = 'none';
@@ -1184,7 +1216,7 @@
     renderSeats();
 
     document.getElementById('sessionModal').classList.add('active');
-    logAction({ type: 'session_view', text: (me.name || 'Гость') + ' посмотрел сеанс: ' + session.name, createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+    logAction({ type: 'session_view', text: (getNick() || 'Гость') + ' посмотрел сеанс: ' + session.name, createdAt: new Date().toLocaleString('ru-RU'), undone: false });
   }
   function closeSessionModal() {
     const videoEl = document.getElementById('modalVideo');
@@ -1195,29 +1227,27 @@
   }
 
   function payTicket() {
-    const nameEl = document.getElementById('buyerName');
     const countEl = document.getElementById('ticketCount');
-    let name = nameEl.value.trim();
     const count = parseInt(countEl.value, 10);
-    if (!name) { alert('Введите ваше имя'); return; }
+    const name = getNick();
+    if (!name) { alert('Сначала введите никнейм'); closeSessionModal(); openNickAsk(); return; }
     if (!count || count < 1) { alert('Введите количество билетов'); return; }
     if (selectedSeats.length === 0) { alert('Выберите место'); return; }
 
     const priceNumber = parseInt(String(currentSession.price).replace(/[^0-9]/g, ''), 10) || 0;
     const total = priceNumber * count;
 
-    const userKey = ensureUser(name);
-    const user = usersCache[userKey];
+    const user = getMe();
     if ((user.balance || 0) < total) {
       alert('Недостаточно алмазов. Нужно ' + total + ', у вас ' + (user.balance || 0));
       return;
     }
     user.balance -= total;
-    fbSet('users/' + userKey + '/balance', user.balance);
+    fbSet('users/' + myId + '/balance', user.balance);
     renderBalance();
 
     const order = {
-      id: Date.now(), buyer: name, buyerKey: userKey,
+      id: Date.now(), buyer: name, buyerKey: myId,
       sessionId: String(currentSession._key || currentSession.id),
       sessionName: currentSession.name, sessionDate: currentSession.date,
       sessionImage: currentSession.image || '',
@@ -1236,6 +1266,33 @@
     });
   }
 
+  // ====== НИКНЕЙМ ======
+  function openNickAsk() {
+    document.getElementById('nickAskInput').value = getNick() || '';
+    document.getElementById('nickAskModal').classList.add('active');
+  }
+  document.getElementById('nickAskSave').onclick = function() {
+    const val = document.getElementById('nickAskInput').value.trim();
+    if (!val) { alert('Введите никнейм'); return; }
+    setNick(val);
+    document.getElementById('nickAskModal').classList.remove('active');
+  };
+
+  document.getElementById('editNickBtn').onclick = function() {
+    document.getElementById('nickEditInput').value = getNick() || '';
+    document.getElementById('nickEditModal').classList.add('active');
+  };
+  document.getElementById('nickEditCancel').onclick = function() {
+    document.getElementById('nickEditModal').classList.remove('active');
+  };
+  document.getElementById('nickEditSave').onclick = function() {
+    const val = document.getElementById('nickEditInput').value.trim();
+    if (!val) { alert('Введите никнейм'); return; }
+    setNick(val);
+    document.getElementById('nickEditModal').classList.remove('active');
+    alert('Никнейм изменён!');
+  };
+
   // ====== ВХОД ======
   function openLogin() {
     document.getElementById('adminCodeInput').value = '';
@@ -1252,12 +1309,12 @@
       isCreator = true;
       isAdmin = true;
       storageSet(ROLE_KEY, 'creator');
-      ensureUser(nick);
-      usersCache[myId].name = nick;
-      usersCache[myId].isAdmin = true;
-      usersCache[myId].online = true;
-      usersCache[myId].lastSeen = Date.now();
-      fbSet('users/' + myId, usersCache[myId]);
+      setNick(nick);
+      const me = getMe();
+      me.isAdmin = true;
+      me.online = true;
+      me.lastSeen = Date.now();
+      fbSet('users/' + myId, me);
       closeLogin();
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
@@ -1279,12 +1336,12 @@
       isAdmin = true;
       isCreator = false;
       storageSet(ROLE_KEY, 'admin');
-      ensureUser(nick);
-      usersCache[myId].name = nick;
-      usersCache[myId].isAdmin = true;
-      usersCache[myId].online = true;
-      usersCache[myId].lastSeen = Date.now();
-      fbSet('users/' + myId, usersCache[myId]);
+      setNick(nick);
+      const me = getMe();
+      me.isAdmin = true;
+      me.online = true;
+      me.lastSeen = Date.now();
+      fbSet('users/' + myId, me);
       closeLogin();
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
@@ -1302,7 +1359,7 @@
   function confirmLogout() {
     document.getElementById('logoutModal').classList.remove('active');
     if (isAdmin) {
-      logAction({ type: isCreator ? 'creator_logout' : 'admin_logout', text: (usersCache[myId] && usersCache[myId].name || 'Админ') + (isCreator ? ' вышел из панели создателя' : ' вышел из админ-панели'), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+      logAction({ type: isCreator ? 'creator_logout' : 'admin_logout', text: (getNick() || 'Админ') + (isCreator ? ' вышел из панели создателя' : ' вышел из админ-панели'), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
     }
     isAdmin = false;
     isCreator = false;
@@ -1584,7 +1641,7 @@
       }
 
       const onlineText = isOnline(u) ? 'в сети' : 'не в сети';
-      row.innerHTML = '<div class="info"><b>' + (u.name || k) + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br><small>Статус: ' + onlineText + '</small></div>' + actionsHtml;
+      row.innerHTML = '<div class="info"><b>' + (u.name || 'Без имени') + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br><small>Статус: ' + onlineText + '</small></div>' + actionsHtml;
 
       if (isCreator) {
         const gear = row.querySelector('.gear-btn');
@@ -1598,7 +1655,7 @@
     const u = usersCache[k];
     if (!u) return;
     const info = document.getElementById('usCabinetInfo');
-    if (info) info.innerHTML = '<b>' + (u.name || k) + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br>Статус: ' + (isOnline(u) ? 'в сети' : 'не в сети');
+    if (info) info.innerHTML = '<b>' + (u.name || 'Без имени') + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br>Статус: ' + (isOnline(u) ? 'в сети' : 'не в сети');
 
     const purchEl = document.getElementById('usCabinetPurchases');
     if (purchEl) {
@@ -1708,7 +1765,7 @@
   function renderCabinet() {
     const me = getMe();
     const nickEl = document.getElementById('cabinetNick');
-    if (nickEl) nickEl.textContent = (me.name && me.name !== myId) ? me.name : 'Гость';
+    if (nickEl) nickEl.textContent = getNick() || 'Никнейм';
     const balEl = document.getElementById('cabinetBalance');
     if (balEl) balEl.textContent = 'Баланс: ' + (me.balance || 0) + ' алмазов';
 
@@ -1716,7 +1773,7 @@
     if (purchEl) {
       purchEl.innerHTML = '';
       const myOrders = ordersCache.filter(function(o) {
-        return (o.buyerKey === myId) || ((o.buyer || '').toLowerCase() === (me.name || '').toLowerCase());
+        return (o.buyerKey === myId) || ((o.buyer || '').toLowerCase() === (getNick() || '').toLowerCase());
       }).sort((a,b)=>(b.id||0)-(a.id||0));
       if (myOrders.length === 0) {
         purchEl.innerHTML = '<div class="empty" style="color:#cfd8dc;">Покупок пока нет</div>';
@@ -1986,6 +2043,11 @@
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
     }
+
+    // Спрашиваем никнейм, если его ещё нет
+    setTimeout(function() {
+      if (!getNick()) openNickAsk();
+    }, 500);
 
     document.getElementById('balanceOval').onclick = showBalanceInfo;
     document.getElementById('loginBtn').onclick = function() {
