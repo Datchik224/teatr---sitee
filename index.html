@@ -255,6 +255,22 @@
   }
   .undo-btn:hover { background: #155a8a; }
   .action-item.undone { opacity: 0.6; }
+
+  .change-code-btn {
+    display: none;
+    margin: 0 auto 10px;
+    background: #4fa8d8; color: #fff; border: 1px solid rgba(255,255,255,0.6);
+    padding: 8px 16px; border-radius: 8px; font-size: 14px; cursor: pointer;
+  }
+  .change-code-btn.visible { display: block; }
+
+  .user-settings-modal .modal {
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .us-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e0e0e0; }
+  .us-section h4 { color: #1e6fa8; margin-bottom: 8px; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -269,6 +285,7 @@
       <button class="btn-orders" id="ordersBtn">Заявки</button>
     </div>
   </div>
+  <button class="change-code-btn" id="changeCodeBtn">Сменить код админ-панели</button>
 
   <div class="sessions-box">
     <h2>Ближайшие сеансы</h2>
@@ -492,7 +509,7 @@
   </div>
 </div>
 
-<div id="userSettingsModal" class="modal-overlay" style="z-index:750;">
+<div id="userSettingsModal" class="modal-overlay user-settings-modal" style="z-index:750;">
   <div class="modal">
     <h3 id="usTitle">Настройки пользователя</h3>
     <p id="usInfo"></p>
@@ -501,16 +518,41 @@
       <button class="btn-cancel" id="usTakeAlm">− Забрать</button>
       <button class="btn-pay" id="usGiveAdmin">Дать админ-панель</button>
       <button class="btn-danger" id="usRevokeAdmin">Забрать админ-панель</button>
+    </div>
+
+    <div class="us-section" id="usCabinetSection">
+      <h4>Личный кабинет</h4>
+      <div id="usCabinetInfo"></div>
+      <h4 style="margin-top:10px;">Покупки</h4>
+      <div id="usCabinetPurchases"></div>
+      <h4 style="margin-top:10px;">Отзывы</h4>
+      <div id="usCabinetReviews"></div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:14px;">
       <button class="btn-cancel" id="usClose">Закрыть</button>
     </div>
   </div>
 </div>
 
+<div id="changeCodeModal" class="modal-overlay" style="z-index:750;">
+  <div class="modal">
+    <h3>Сменить код админ-панели</h3>
+    <p>Введите новый код. Он сохранится для всех.</p>
+    <input type="text" id="newAdminCodeInput" placeholder="Новый код" />
+    <div class="modal-actions">
+      <button class="btn-cancel" id="changeCodeCancel">Отмена</button>
+      <button class="btn-pay" id="changeCodeSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  const ADMIN_CODE = '203040';
+  const DEFAULT_ADMIN_CODE = '203040';
   const CREATOR_CODE = '22122014';
   const DB_URL = 'https://teatr123-75f69-default-rtdb.firebaseio.com';
 
+  let adminCode = DEFAULT_ADMIN_CODE;
   let currentSession = null;
   let currentOrder = null;
   let myId = null;
@@ -615,11 +657,19 @@
   let likesCache = {};
   let actionsCache = [];
 
+  function loadAdminCode(callback) {
+    fbGet('config/adminCode', function(val) {
+      if (typeof val === 'string' && val.trim()) adminCode = val.trim();
+      else adminCode = DEFAULT_ADMIN_CODE;
+      if (callback) callback();
+    });
+  }
+
   function loadAll() {
     let done = 0;
     function check() {
       done++;
-      if (done >= 7) {
+      if (done >= 8) {
         renderBalance();
         renderSessions();
         renderReviews();
@@ -637,6 +687,7 @@
     fbGet('answers', function(obj) { answersCache = obj || {}; check(); });
     fbGet('likes', function(obj) { likesCache = obj || {}; check(); });
     fbGet('actions', function(obj) { actionsCache = objToArr(obj); check(); });
+    loadAdminCode(check);
   }
 
   function getMe() {
@@ -1211,13 +1262,14 @@
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
       document.getElementById('navTrashBtn').classList.add('visible');
+      document.getElementById('changeCodeBtn').classList.add('visible');
       renderReviews();
       openOrders();
       logAction({ type: 'creator_login', text: nick + ' вошёл в панель создателя', createdAt: new Date().toLocaleString('ru-RU'), undone: false });
       return;
     }
 
-    if (code === ADMIN_CODE) {
+    if (code === adminCode) {
       if (!nick) { alert('Введите никнейм'); return; }
       const existing = findUserByName(nick);
       if (existing && existing.user.isAdmin === false) {
@@ -1237,6 +1289,7 @@
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
       document.getElementById('navTrashBtn').classList.remove('visible');
+      document.getElementById('changeCodeBtn').classList.remove('visible');
       renderReviews();
       openOrders();
       logAction({ type: 'admin_login', text: nick + ' вошёл в админ-панель', createdAt: new Date().toLocaleString('ru-RU'), undone: false });
@@ -1263,6 +1316,7 @@
     document.getElementById('ordersBtn').classList.remove('visible');
     document.getElementById('loginBtn').textContent = 'Вход';
     document.getElementById('navTrashBtn').classList.remove('visible');
+    document.getElementById('changeCodeBtn').classList.remove('visible');
     renderReviews();
     closeOrders();
     if (document.getElementById('trashPage').style.display !== 'none') showMainPage();
@@ -1540,6 +1594,46 @@
     });
   }
 
+  function renderUserCabinet(k) {
+    const u = usersCache[k];
+    if (!u) return;
+    const info = document.getElementById('usCabinetInfo');
+    if (info) info.innerHTML = '<b>' + (u.name || k) + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br>Статус: ' + (isOnline(u) ? 'в сети' : 'не в сети');
+
+    const purchEl = document.getElementById('usCabinetPurchases');
+    if (purchEl) {
+      purchEl.innerHTML = '';
+      const myOrders = ordersCache.filter(function(o) {
+        return (o.buyerKey === k) || ((o.buyer || '').toLowerCase() === (u.name || '').toLowerCase());
+      }).sort((a,b)=>(b.id||0)-(a.id||0));
+      if (myOrders.length === 0) purchEl.innerHTML = '<div style="font-size:13px;color:#888;">Покупок нет</div>';
+      else myOrders.forEach(function(o) {
+        const div = document.createElement('div');
+        div.className = 'order-card';
+        let statusText = 'Ожидает решения';
+        if (o.status === 'accepted') statusText = 'Принята';
+        if (o.status === 'rejected') statusText = 'Отклонена';
+        const seatsText = (o.seats && o.seats.length) ? (' • Места: ' + o.seats.join(', ')) : '';
+        div.innerHTML = '<div style="flex:1"><div class="row"><b>' + o.sessionName + '</b> (' + o.sessionDate + ')</div><div class="row">Билетов: ' + o.count + ' • Сумма: ' + (o.total !== undefined ? o.total : '—') + ' алм.' + seatsText + '</div><div class="row" style="font-size:13px;color:#666;">Статус: ' + statusText + '</div></div>';
+        purchEl.appendChild(div);
+      });
+    }
+
+    const revEl = document.getElementById('usCabinetReviews');
+    if (revEl) {
+      revEl.innerHTML = '';
+      const myReviews = reviewsCache.filter(function(r) { return r.authorKey === k; }).sort((a,b)=>(b.id||0)-(a.id||0));
+      if (myReviews.length === 0) revEl.innerHTML = '<div style="font-size:13px;color:#888;">Отзывов нет</div>';
+      else myReviews.forEach(function(r) {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        const rating = r.rating || 0;
+        div.innerHTML = (rating ? '<div class="review-stars">' + starsToStr(rating) + '</div>' : '') + '<div class="text">' + r.text + '</div><div class="time">' + r.createdAt + '</div>' + (r.photo ? '<img class="review-photo" src="' + r.photo + '" alt="">' : '');
+        revEl.appendChild(div);
+      });
+    }
+  }
+
   function openUserSettings(k) {
     if (!isCreator) return;
     currentUserSettingsKey = k;
@@ -1550,6 +1644,7 @@
       '<b>Баланс:</b> ' + (u.balance || 0) + ' алмазов<br>' +
       '<b>Статус:</b> ' + (isOnline(u) ? 'в сети' : 'не в сети') + '<br>' +
       '<b>Админ-панель:</b> ' + (u.isAdmin ? 'да' : 'нет');
+    renderUserCabinet(k);
     document.getElementById('userSettingsModal').classList.add('active');
   }
   function closeUserSettings() {
@@ -1693,10 +1788,9 @@
     if (!list) return;
     fbGet('actions', function(obj) {
       const arr = obj ? objToArr(obj) : [];
-      arr.sort(function(a,b) { return (b.createdAt ? 0 : 0); });
       list.innerHTML = '';
       if (arr.length === 0) { list.innerHTML = '<div class="empty">Действий пока нет</div>'; return; }
-      arr.slice().reverse().forEach(function(a) {
+      arr.slice().sort(function(a,b) { return (b.createdAt || '').localeCompare(a.createdAt || ''); }).forEach(function(a) {
         const div = document.createElement('div');
         div.className = 'action-item' + (a.undone ? ' undone' : '');
         div.innerHTML =
@@ -1874,7 +1968,9 @@
     getMe();
     touchOnline();
     setInterval(touchOnline, 30000);
-    loadAll();
+    loadAdminCode(function() {
+      loadAll();
+    });
 
     const savedRole = storageGet(ROLE_KEY);
     if (savedRole === 'creator') {
@@ -1883,6 +1979,7 @@
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
       document.getElementById('navTrashBtn').classList.add('visible');
+      document.getElementById('changeCodeBtn').classList.add('visible');
     } else if (savedRole === 'admin') {
       isAdmin = true;
       isCreator = false;
@@ -1919,6 +2016,25 @@
     document.getElementById('deleteOwnReviewBtn').onclick = askDeleteOwnReview;
     document.getElementById('deleteOwnReviewNo').onclick = cancelDeleteOwnReview;
     document.getElementById('deleteOwnReviewYes').onclick = confirmDeleteOwnReview;
+
+    document.getElementById('changeCodeBtn').onclick = function() {
+      document.getElementById('newAdminCodeInput').value = '';
+      document.getElementById('changeCodeModal').classList.add('active');
+    };
+    document.getElementById('changeCodeCancel').onclick = function() {
+      document.getElementById('changeCodeModal').classList.remove('active');
+    };
+    document.getElementById('changeCodeSave').onclick = function() {
+      const newCode = document.getElementById('newAdminCodeInput').value.trim();
+      if (!newCode) { alert('Введите код'); return; }
+      fbSet('config/adminCode', newCode, function(res) {
+        if (!res.ok) { alert('Ошибка сохранения (код ' + res.status + ')'); return; }
+        adminCode = newCode;
+        document.getElementById('changeCodeModal').classList.remove('active');
+        alert('Код админ-панели изменён!');
+        logAction({ type: 'change_admin_code', text: 'Создатель изменил код админ-панели', createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+      });
+    };
   });
 </script>
 
