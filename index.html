@@ -226,7 +226,6 @@
   #modalVideo { max-width: 100%; max-height: 250px; border-radius: 8px; margin: 10px 0; }
   .review-photo-preview { max-width: 100%; max-height: 150px; border-radius: 8px; margin: 8px 0; display: none; }
 
-  /* СХЕМА МЕСТ: 2 слева, 2 справа */
   .seats-area { margin: 14px 0; }
   .btn-seats {
     background: #4fa8d8; color: #fff; border: 1px solid rgba(255,255,255,0.6);
@@ -235,37 +234,40 @@
   }
   .btn-seats:hover { background: #3a90bd; }
   .seats-grid {
-    position: relative;
-    width: 100%;
-    max-width: 360px;
-    margin: 12px auto 0;
-    aspect-ratio: 1 / 1;
-    background: #222;
-    border-radius: 10px;
-    padding: 20px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 24px;
-    box-sizing: border-box;
+    position: relative; width: 100%; max-width: 360px; margin: 12px auto 0;
+    aspect-ratio: 1 / 1; background: #222; border-radius: 10px; padding: 20px;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 24px; box-sizing: border-box;
   }
   .seat {
-    background: rgba(255,255,255,0.15);
-    border: 2px solid rgba(255,255,255,0.5);
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
-    transition: background 0.15s, border-color 0.15s;
-    user-select: none;
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 10px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 14px; font-weight: 600;
+    transition: background 0.15s, border-color 0.15s; user-select: none;
   }
   .seat:hover { border-color: #ffd700; }
   .seat.selected { background: rgba(255,0,0,0.75); border-color: #ff0000; }
   .seat.taken { background: rgba(128,128,128,0.75); border-color: #555; cursor: not-allowed; color: #ccc; }
+
+  .gear-btn {
+    background: #1e6fa8; color: #fff; border: none; padding: 4px 8px;
+    border-radius: 6px; font-size: 16px; cursor: pointer; margin-left: 6px;
+  }
+  .gear-btn:hover { background: #155a8a; }
+
+  .trash-nav-btn { display: none; }
+  .trash-nav-btn.visible { display: flex; }
+
+  .action-item { background: #f4f8fb; border-left: 4px solid #1e6fa8; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; position: relative; }
+  .action-item .action-text { font-size: 14px; color: #333; line-height: 1.4; padding-right: 80px; }
+  .action-item .action-time { font-size: 12px; color: #888; margin-top: 4px; }
+  .undo-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: #1e6fa8; color: #fff; border: none; padding: 4px 8px;
+    border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .undo-btn:hover { background: #155a8a; }
+  .action-item.undone { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -326,7 +328,7 @@
   </div>
 </div>
 
-<div class="bottom-nav">
+<div class="bottom-nav" id="bottomNav">
   <button class="bottom-btn active" id="navMainBtn" onclick="showMainPage()">
     <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 10 L10 45 H20 V90 H80 V45 H90 Z M40 90 V60 H60 V90 Z' fill='%23fff'/></svg>" alt="" />
     <span>Главная</span>
@@ -335,6 +337,17 @@
     <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30 10 H70 V90 H30 Z M42 90 V45 H58 V90 Z' fill='%23fff'/></svg>" alt="" />
     <span>Личный кабинет</span>
   </button>
+  <button class="bottom-btn trash-nav-btn" id="navTrashBtn" onclick="showTrashPage()">
+    <span style="font-size:24px;">🗑️</span>
+    <span>Мусорка</span>
+  </button>
+</div>
+
+<div id="trashPage" class="screen" style="display:none;">
+  <div class="cabinet-box">
+    <h2>Журнал действий</h2>
+    <div id="trashList"></div>
+  </div>
 </div>
 
 <div id="sessionModal" class="modal-overlay">
@@ -370,8 +383,9 @@
 
 <div id="loginModal" class="modal-overlay">
   <div class="modal">
-    <h3>Вход для администратора</h3>
+    <h3>Вход</h3>
     <input type="password" id="adminCodeInput" placeholder="Введите код" />
+    <input type="text" id="adminNickInput" placeholder="Ваш никнейм" />
     <div class="modal-actions">
       <button class="btn-cancel" id="cancelLoginBtn">Отмена</button>
       <button class="btn-pay" id="loginSubmitBtn">Войти</button>
@@ -491,14 +505,30 @@
   </div>
 </div>
 
+<div id="userSettingsModal" class="modal-overlay" style="z-index:750;">
+  <div class="modal">
+    <h3 id="usTitle">Настройки пользователя</h3>
+    <p id="usInfo"></p>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button class="btn-pay" id="usAddAlm">+ Алмазы</button>
+      <button class="btn-cancel" id="usTakeAlm">− Забрать</button>
+      <button class="btn-pay" id="usGiveAdmin">Дать админ-панель</button>
+      <button class="btn-danger" id="usRevokeAdmin">Забрать админ-панель</button>
+      <button class="btn-cancel" id="usClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  const ADMIN_CODE = '22122014';
+  const ADMIN_CODE = '203040';
+  const CREATOR_CODE = '22122014';
   const DB_URL = 'https://teatr123-75f69-default-rtdb.firebaseio.com';
 
   let currentSession = null;
   let currentOrder = null;
   let myId = null;
   let isAdmin = false;
+  let isCreator = false;
   let currentReviewToDelete = null;
   let editingSessionId = null;
   let newSessionImageData = '';
@@ -508,8 +538,11 @@
   let editingReview = null;
   let reviewPhotoData = '';
   let selectedSeats = [];
+  let currentUserSettingsKey = null;
+  let actionLog = [];
 
   const USER_ID_KEY = 'teatrUserId';
+  const ROLE_KEY = 'teatrRole';
   const memoryStore = {};
   function storageGet(key) {
     try {
@@ -527,6 +560,14 @@
       }
     } catch(e) {}
     memoryStore[key] = value;
+  }
+  function storageRemove(key) {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(key);
+      }
+    } catch(e) {}
+    delete memoryStore[key];
   }
   function initMyId() {
     let id = storageGet(USER_ID_KEY);
@@ -611,7 +652,7 @@
 
   function getMe() {
     if (!usersCache[myId]) {
-      usersCache[myId] = { name: myId, balance: 0 };
+      usersCache[myId] = { name: myId, balance: 0, isAdmin: false, online: true, lastSeen: Date.now() };
       fbSet('users/' + myId, usersCache[myId]);
     }
     return usersCache[myId];
@@ -628,9 +669,21 @@
   function ensureUser(name) {
     const found = findUserByName(name);
     if (found) return found.key;
-    usersCache[myId] = { name: name, balance: (usersCache[myId] && usersCache[myId].balance) || 0 };
+    usersCache[myId] = { name: name, balance: (usersCache[myId] && usersCache[myId].balance) || 0, isAdmin: false, online: true, lastSeen: Date.now() };
     fbSet('users/' + myId, usersCache[myId]);
     return myId;
+  }
+
+  function logAction(action) {
+    fbGet('actions', function(obj) {
+      const arr = obj ? objToArr(obj) : [];
+      arr.push(action);
+      const objOut = {};
+      arr.forEach(function(a) { objOut[a.id] = a; });
+      fbSet('actions', objOut, function() {
+        if (isCreator) renderTrash();
+      });
+    });
   }
 
   function renderBalance() {
@@ -711,7 +764,7 @@
 
     div.innerHTML = html;
 
-    if (isAdmin) {
+    if (isAdmin || isCreator) {
       const delBtn = document.createElement('button');
       delBtn.className = 'review-delete-btn';
       delBtn.textContent = 'Удалить';
@@ -906,6 +959,7 @@
       reviewsCache.push(Object.assign({ _key: String(rev.id) }, rev));
       renderReviews();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'review_add', text: author + ' написал отзыв', createdAt: new Date().toLocaleString('ru-RU'), review: rev, undone: false });
       alert('Спасибо за отзыв!');
     });
   }
@@ -921,12 +975,14 @@
   function confirmDeleteReview() {
     if (!currentReviewToDelete) { cancelDeleteReview(); return; }
     const id = currentReviewToDelete._key || currentReviewToDelete.id;
+    const snapshot = Object.assign({}, currentReviewToDelete);
     fbSet('reviews/' + id, null, function(res) {
       if (!res.ok) { alert('Ошибка удаления (код ' + res.status + ')'); return; }
       reviewsCache = reviewsCache.filter(function(x) { return (x._key || x.id) !== id; });
       cancelDeleteReview();
       renderReviews();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'review_delete', text: 'Удалён отзыв от ' + snapshot.author, createdAt: new Date().toLocaleString('ru-RU'), snapshot: snapshot, undone: false });
     });
   }
 
@@ -952,6 +1008,7 @@
     if (!editReviewStars || editReviewStars < 1) { alert('Поставьте оценку'); return; }
 
     const id = editingReview._key || editingReview.id;
+    const oldSnapshot = Object.assign({}, editingReview);
     const updated = {
       id: editingReview.id,
       author: name,
@@ -968,6 +1025,7 @@
       closeEditReview();
       renderReviews();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'review_edit', text: name + ' отредактировал отзыв', createdAt: new Date().toLocaleString('ru-RU'), oldSnapshot: oldSnapshot, newSnapshot: updated, undone: false });
       alert('Отзыв обновлён!');
     });
   }
@@ -982,6 +1040,7 @@
   function confirmDeleteOwnReview() {
     if (!editingReview) { cancelDeleteOwnReview(); return; }
     const id = editingReview._key || editingReview.id;
+    const snapshot = Object.assign({}, editingReview);
     fbSet('reviews/' + id, null, function(res) {
       if (!res.ok) { alert('Ошибка удаления (код ' + res.status + ')'); return; }
       reviewsCache = reviewsCache.filter(function(x) { return (x._key || x.id) !== id; });
@@ -989,6 +1048,7 @@
       closeEditReview();
       renderReviews();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'review_self_delete', text: snapshot.author + ' удалил свой отзыв', createdAt: new Date().toLocaleString('ru-RU'), snapshot: snapshot, undone: false });
     });
   }
 
@@ -1115,37 +1175,87 @@
       ordersCache.push(Object.assign({ _key: String(order.id) }, order));
       renderOrders();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'ticket_buy', text: name + ' оплатил билет (сеанс: ' + currentSession.name + ', места: ' + selectedSeats.join(', ') + ')', createdAt: new Date().toLocaleString('ru-RU'), order: order, undone: false });
       alert('Заявка отправлена! Списано ' + total + ' алмазов.');
       closeSessionModal();
     });
   }
 
+  // ====== ВХОД ======
   function openLogin() {
     document.getElementById('adminCodeInput').value = '';
+    document.getElementById('adminNickInput').value = '';
     document.getElementById('loginModal').classList.add('active');
   }
   function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
   function tryLogin() {
-    const code = document.getElementById('adminCodeInput').value;
-    if (code === ADMIN_CODE) {
+    const code = document.getElementById('adminCodeInput').value.trim();
+    const nick = document.getElementById('adminNickInput').value.trim();
+
+    if (code === CREATOR_CODE) {
+      if (!nick) { alert('Введите никнейм'); return; }
+      isCreator = true;
       isAdmin = true;
+      storageSet(ROLE_KEY, 'creator');
+      ensureUser(nick);
+      usersCache[myId].name = nick;
+      usersCache[myId].isAdmin = true;
+      usersCache[myId].online = true;
+      usersCache[myId].lastSeen = Date.now();
+      fbSet('users/' + myId, usersCache[myId]);
       closeLogin();
       document.getElementById('ordersBtn').classList.add('visible');
       document.getElementById('loginBtn').textContent = 'Выйти';
+      document.getElementById('navTrashBtn').classList.add('visible');
       renderReviews();
       openOrders();
-    } else {
-      alert('Неверный код');
+      logAction({ id: Date.now() + Math.random(), type: 'creator_login', text: nick + ' вошёл в панель создателя', createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+      return;
     }
+
+    if (code === ADMIN_CODE) {
+      if (!nick) { alert('Введите никнейм'); return; }
+      isAdmin = true;
+      isCreator = false;
+      storageSet(ROLE_KEY, 'admin');
+      ensureUser(nick);
+      usersCache[myId].name = nick;
+      usersCache[myId].isAdmin = true;
+      usersCache[myId].online = true;
+      usersCache[myId].lastSeen = Date.now();
+      fbSet('users/' + myId, usersCache[myId]);
+      closeLogin();
+      document.getElementById('ordersBtn').classList.add('visible');
+      document.getElementById('loginBtn').textContent = 'Выйти';
+      document.getElementById('navTrashBtn').classList.remove('visible');
+      renderReviews();
+      openOrders();
+      logAction({ id: Date.now() + Math.random(), type: 'admin_login', text: nick + ' вошёл в админ-панель', createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+      return;
+    }
+
+    alert('Неверный код');
   }
   function askLogout() { document.getElementById('logoutModal').classList.add('active'); }
   function confirmLogout() {
     document.getElementById('logoutModal').classList.remove('active');
+    if (isAdmin) {
+      logAction({ id: Date.now() + Math.random(), type: isCreator ? 'creator_logout' : 'admin_logout', text: (usersCache[myId] && usersCache[myId].name || 'Админ') + (isCreator ? ' вышел из панели создателя' : ' вышел из админ-панели'), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+    }
     isAdmin = false;
+    isCreator = false;
+    storageRemove(ROLE_KEY);
+    if (usersCache[myId]) {
+      usersCache[myId].online = false;
+      usersCache[myId].lastSeen = Date.now();
+      fbSet('users/' + myId, usersCache[myId]);
+    }
     document.getElementById('ordersBtn').classList.remove('visible');
     document.getElementById('loginBtn').textContent = 'Вход';
+    document.getElementById('navTrashBtn').classList.remove('visible');
     renderReviews();
     closeOrders();
+    if (document.getElementById('trashPage').style.display !== 'none') showMainPage();
   }
   function cancelLogout() { document.getElementById('logoutModal').classList.remove('active'); }
 
@@ -1288,6 +1398,7 @@
       cancelEdit();
       renderSessionsAdmin();
       renderSessions();
+      logAction({ id: Date.now() + Math.random(), type: 'session_save', text: (isEditing ? 'Изменён' : 'Создан') + ' сеанс: ' + name, createdAt: new Date().toLocaleString('ru-RU'), undone: false });
       alert(isEditing ? 'Сеанс обновлён!' : 'Сеанс создан и появился на главном экране!');
     });
   }
@@ -1295,10 +1406,12 @@
   function deleteSession(id) {
     if (!confirm('Удалить этот сеанс?')) return;
     const key = String(id);
+    const snap = sessionsCache.find(function(s) { return String(s._key || s.id) === key; });
     fbSet('sessions/' + key, null, function() {
       sessionsCache = sessionsCache.filter(function(s) { return String(s._key || s.id) !== key; });
       renderSessionsAdmin();
       renderSessions();
+      if (snap) logAction({ id: Date.now() + Math.random(), type: 'session_delete', text: 'Удалён сеанс: ' + snap.name, createdAt: new Date().toLocaleString('ru-RU'), snapshot: snap, undone: false });
     });
   }
 
@@ -1384,6 +1497,7 @@
       renderOrders();
       renderUsers();
       renderCabinet();
+      logAction({ id: Date.now() + Math.random(), type: 'order_status', text: (status === 'accepted' ? 'Принята' : 'Отклонена') + ' заявка от ' + order.buyer, createdAt: new Date().toLocaleString('ru-RU'), orderId: order.id, prevStatus: prevStatus, newStatus: status, undone: false });
     });
   }
 
@@ -1399,21 +1513,86 @@
       const u = usersCache[k];
       const row = document.createElement('div');
       row.className = 'user-row';
+
       let actionsHtml = '';
-      if (isAdmin) {
-        actionsHtml = '<div class="actions"><button class="btn-small add">+ Алмазы</button><button class="btn-small minus">− Забрать</button></div>';
+      if (isCreator) {
+        actionsHtml = '<button class="gear-btn" data-user="' + k + '">⚙️</button>';
       }
-      row.innerHTML = '<div class="info"><b>' + (u.name || k) + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов</div>' + actionsHtml;
-      if (isAdmin) {
-        row.querySelector('.add').onclick = function() { changeBalance(k, 1); };
-        row.querySelector('.minus').onclick = function() { changeBalance(k, -1); };
+
+      const onlineText = u.online ? 'в сети' : 'не в сети';
+      row.innerHTML = '<div class="info"><b>' + (u.name || k) + '</b><br>Баланс: ' + (u.balance || 0) + ' алмазов<br><small>Статус: ' + onlineText + '</small></div>' + actionsHtml;
+
+      if (isCreator) {
+        const gear = row.querySelector('.gear-btn');
+        if (gear) gear.onclick = function(ev) { ev.stopPropagation(); openUserSettings(k); };
       }
       list.appendChild(row);
     });
   }
 
+  function openUserSettings(k) {
+    if (!isCreator) return;
+    currentUserSettingsKey = k;
+    const u = usersCache[k];
+    if (!u) return;
+    document.getElementById('usTitle').textContent = 'Настройки: ' + (u.name || k);
+    document.getElementById('usInfo').innerHTML = '<b>Баланс:</b> ' + (u.balance || 0) + ' алмазов<br><b>Статус:</b> ' + (u.online ? 'в сети' : 'не в сети');
+    document.getElementById('userSettingsModal').classList.add('active');
+  }
+  function closeUserSettings() {
+    currentUserSettingsKey = null;
+    document.getElementById('userSettingsModal').classList.remove('active');
+  }
+
+  document.getElementById('usAddAlm').onclick = function() {
+    if (!currentUserSettingsKey) return;
+    const u = usersCache[currentUserSettingsKey];
+    if (!u) return;
+    const val = parseInt(prompt('Сколько положить алмазов?', '10'), 10);
+    if (!val || val < 1) return;
+    u.balance = (u.balance || 0) + val;
+    fbSet('users/' + currentUserSettingsKey + '/balance', u.balance, function() {
+      renderUsers(); renderBalance(); renderCabinet(); openUserSettings(currentUserSettingsKey);
+    });
+    logAction({ id: Date.now() + Math.random(), type: 'balance_add', text: 'Создатель положил ' + val + ' алмазов: ' + (u.name || currentUserSettingsKey), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+  };
+  document.getElementById('usTakeAlm').onclick = function() {
+    if (!currentUserSettingsKey) return;
+    const u = usersCache[currentUserSettingsKey];
+    if (!u) return;
+    const val = parseInt(prompt('Сколько забрать алмазов?', '10'), 10);
+    if (!val || val < 1) return;
+    u.balance = Math.max(0, (u.balance || 0) - val);
+    fbSet('users/' + currentUserSettingsKey + '/balance', u.balance, function() {
+      renderUsers(); renderBalance(); renderCabinet(); openUserSettings(currentUserSettingsKey);
+    });
+    logAction({ id: Date.now() + Math.random(), type: 'balance_take', text: 'Создатель забрал ' + val + ' алмазов: ' + (u.name || currentUserSettingsKey), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+  };
+  document.getElementById('usGiveAdmin').onclick = function() {
+    if (!currentUserSettingsKey) return;
+    const u = usersCache[currentUserSettingsKey];
+    if (!u) return;
+    u.isAdmin = true;
+    fbSet('users/' + currentUserSettingsKey + '/isAdmin', true, function() {
+      renderUsers(); openUserSettings(currentUserSettingsKey);
+    });
+    logAction({ id: Date.now() + Math.random(), type: 'give_admin', text: 'Создатель дал админ-панель: ' + (u.name || currentUserSettingsKey), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+  };
+  document.getElementById('usRevokeAdmin').onclick = function() {
+    if (!currentUserSettingsKey) return;
+    const u = usersCache[currentUserSettingsKey];
+    if (!u) return;
+    u.isAdmin = false;
+    fbSet('users/' + currentUserSettingsKey + '/isAdmin', false, function() {
+      renderUsers(); openUserSettings(currentUserSettingsKey);
+    });
+    logAction({ id: Date.now() + Math.random(), type: 'revoke_admin', text: 'Создатель забрал админ-панель: ' + (u.name || currentUserSettingsKey), createdAt: new Date().toLocaleString('ru-RU'), undone: false });
+  };
+  document.getElementById('usClose').onclick = closeUserSettings;
+
   function changeBalance(userKey, sign) {
-    if (!isAdmin) { alert('Только администратор может менять баланс'); return; }
+    if (!isCreator && !isAdmin) { alert('Только администратор может менять баланс'); return; }
+    if (!isCreator) return;
     const u = usersCache[userKey];
     if (!u) return;
     const valStr = prompt((sign > 0 ? 'Сколько положить алмазов для ' : 'Сколько забрать алмазов у ') + (u.name || userKey) + '?', '10');
@@ -1488,20 +1667,230 @@
   function showMainPage() {
     document.getElementById('mainPage').style.display = 'block';
     document.getElementById('cabinetPage').style.display = 'none';
+    document.getElementById('trashPage').style.display = 'none';
     document.getElementById('navMainBtn').classList.add('active');
     document.getElementById('navCabinetBtn').classList.remove('active');
+    document.getElementById('navTrashBtn').classList.remove('active');
   }
   function showCabinetPage() {
     document.getElementById('mainPage').style.display = 'none';
     document.getElementById('cabinetPage').style.display = 'block';
+    document.getElementById('trashPage').style.display = 'none';
     document.getElementById('navCabinetBtn').classList.add('active');
     document.getElementById('navMainBtn').classList.remove('active');
+    document.getElementById('navTrashBtn').classList.remove('active');
     renderCabinet();
+  }
+  function showTrashPage() {
+    if (!isCreator) return;
+    document.getElementById('mainPage').style.display = 'none';
+    document.getElementById('cabinetPage').style.display = 'none';
+    document.getElementById('trashPage').style.display = 'block';
+    document.getElementById('navTrashBtn').classList.add('active');
+    document.getElementById('navMainBtn').classList.remove('active');
+    document.getElementById('navCabinetBtn').classList.remove('active');
+    renderTrash();
+  }
+
+  function renderTrash() {
+    const list = document.getElementById('trashList');
+    if (!list) return;
+    fbGet('actions', function(obj) {
+      const arr = obj ? objToArr(obj) : [];
+      arr.sort(function(a,b) { return (b.id || 0) - (a.id || 0); });
+      list.innerHTML = '';
+      if (arr.length === 0) { list.innerHTML = '<div class="empty">Действий пока нет</div>'; return; }
+      arr.forEach(function(a) {
+        const div = document.createElement('div');
+        div.className = 'action-item' + (a.undone ? ' undone' : '');
+        div.innerHTML =
+          '<div class="action-text">' + a.text + '</div>' +
+          '<div class="action-time">' + a.createdAt + '</div>' +
+          '<button class="undo-btn">' + (a.undone ? 'Вернуть как было' : 'Вернуть') + '</button>';
+        div.querySelector('.undo-btn').onclick = function() { undoAction(a); };
+        list.appendChild(div);
+      });
+    });
+  }
+
+  function undoAction(a) {
+    if (!a) return;
+    fbGet('actions', function(obj) {
+      const arr = obj ? objToArr(obj) : [];
+      const idx = arr.findIndex(function(x) { return String(x.id) === String(a.id); });
+      if (idx === -1) return;
+
+      if (!a.undone) {
+        if (a.type === 'ticket_buy' && a.order) {
+          const o = a.order;
+          fbSet('orders/' + o.id, null, function() {
+            ordersCache = ordersCache.filter(function(x) { return String(x._key || x.id) !== String(o.id); });
+            let userKey = o.buyerKey;
+            if (!userKey || !usersCache[userKey]) {
+              const found = findUserByName(o.buyer);
+              if (found) userKey = found.key;
+            }
+            if (userKey && usersCache[userKey]) {
+              usersCache[userKey].balance = (usersCache[userKey].balance || 0) + (o.total || 0);
+              fbSet('users/' + userKey + '/balance', usersCache[userKey].balance);
+              renderBalance();
+              renderUsers();
+              renderCabinet();
+            }
+            renderOrders();
+          });
+        } else if ((a.type === 'review_add' || a.type === 'review_self_delete' || a.type === 'review_delete') && (a.review || a.snapshot)) {
+          const snap = a.review || a.snapshot;
+          fbSet('reviews/' + (snap._key || snap.id), snap, function() {
+            reviewsCache.push(Object.assign({ _key: String(snap._key || snap.id) }, snap));
+            renderReviews();
+            renderCabinet();
+          });
+        } else if (a.type === 'review_edit' && a.oldSnapshot) {
+          const snap = a.oldSnapshot;
+          fbSet('reviews/' + (snap._key || snap.id), snap, function() {
+            const i = reviewsCache.findIndex(function(x) { return String(x._key || x.id) === String(snap._key || snap.id); });
+            if (i !== -1) reviewsCache[i] = snap; else reviewsCache.push(snap);
+            renderReviews();
+            renderCabinet();
+          });
+        } else if (a.type === 'session_delete' && a.snapshot) {
+          const snap = a.snapshot;
+          fbSet('sessions/' + (snap._key || snap.id), snap, function() {
+            sessionsCache.push(snap);
+            sessionsCache.sort((a,b)=>(a.id||0)-(b.id||0));
+            renderSessions();
+            renderSessionsAdmin();
+          });
+        } else if (a.type === 'session_save' && a.session) {
+          if (a.isEdit) {
+            fbSet('sessions/' + a.session.id, a.session, function() {
+              const i = sessionsCache.findIndex(function(x) { return String(x.id) === String(a.session.id); });
+              if (i !== -1) sessionsCache[i] = Object.assign({ _key: String(a.session.id) }, a.session);
+              renderSessions();
+              renderSessionsAdmin();
+            });
+          } else {
+            fbSet('sessions/' + a.session.id, null, function() {
+              sessionsCache = sessionsCache.filter(function(x) { return String(x.id) !== String(a.session.id); });
+              renderSessions();
+              renderSessionsAdmin();
+            });
+          }
+        } else if (a.type === 'order_status' && a.orderId) {
+          const o = ordersCache.find(function(x) { return String(x.id) === String(a.orderId); });
+          if (o) {
+            fbSet('orders/' + a.orderId + '/status', a.prevStatus, function() {
+              o.status = a.prevStatus;
+              renderOrders();
+              renderCabinet();
+            });
+          }
+        } else if (a.type === 'balance_add' && a.userKey) {
+          const u = usersCache[a.userKey];
+          if (u) {
+            u.balance = Math.max(0, (u.balance || 0) - (a.amount || 0));
+            fbSet('users/' + a.userKey + '/balance', u.balance, function() { renderUsers(); renderBalance(); renderCabinet(); });
+          }
+        } else if (a.type === 'balance_take' && a.userKey) {
+          const u = usersCache[a.userKey];
+          if (u) {
+            u.balance = (u.balance || 0) + (a.amount || 0);
+            fbSet('users/' + a.userKey + '/balance', u.balance, function() { renderUsers(); renderBalance(); renderCabinet(); });
+          }
+        } else if (a.type === 'give_admin' && a.userKey) {
+          const u = usersCache[a.userKey];
+          if (u) {
+            u.isAdmin = false;
+            fbSet('users/' + a.userKey + '/isAdmin', false, function() { renderUsers(); });
+          }
+        } else if (a.type === 'revoke_admin' && a.userKey) {
+          const u = usersCache[a.userKey];
+          if (u) {
+            u.isAdmin = true;
+            fbSet('users/' + a.userKey + '/isAdmin', true, function() { renderUsers(); });
+          }
+        }
+      } else {
+        // повторное нажатие возвращает как было (повторно выполняем действие)
+        if (a.type === 'ticket_buy' && a.order) {
+          const o = a.order;
+          fbSet('orders/' + o.id, o, function() {
+            ordersCache.push(Object.assign({ _key: String(o.id) }, o));
+            let userKey = o.buyerKey;
+            if (!userKey || !usersCache[userKey]) {
+              const found = findUserByName(o.buyer);
+              if (found) userKey = found.key;
+            }
+            if (userKey && usersCache[userKey]) {
+              usersCache[userKey].balance = Math.max(0, (usersCache[userKey].balance || 0) - (o.total || 0));
+              fbSet('users/' + userKey + '/balance', usersCache[userKey].balance);
+              renderBalance();
+              renderUsers();
+              renderCabinet();
+            }
+            renderOrders();
+          });
+        } else if ((a.type === 'review_add' || a.type === 'review_self_delete' || a.type === 'review_delete') && (a.review || a.snapshot)) {
+          const snap = a.review || a.snapshot;
+          fbSet('reviews/' + (snap._key || snap.id), null, function() {
+            reviewsCache = reviewsCache.filter(function(x) { return String(x._key || x.id) !== String(snap._key || snap.id); });
+            renderReviews();
+            renderCabinet();
+          });
+        } else if (a.type === 'review_edit' && a.newSnapshot) {
+          const snap = a.newSnapshot;
+          fbSet('reviews/' + (snap._key || snap.id), snap, function() {
+            const i = reviewsCache.findIndex(function(x) { return String(x._key || x.id) === String(snap._key || snap.id); });
+            if (i !== -1) reviewsCache[i] = snap; else reviewsCache.push(snap);
+            renderReviews();
+            renderCabinet();
+          });
+        } else if (a.type === 'session_delete' && a.snapshot) {
+          const snap = a.snapshot;
+          fbSet('sessions/' + (snap._key || snap.id), null, function() {
+            sessionsCache = sessionsCache.filter(function(x) { return String(x._key || x.id) !== String(snap._key || snap.id); });
+            renderSessions();
+            renderSessionsAdmin();
+          });
+        } else if (a.type === 'order_status' && a.orderId) {
+          const o = ordersCache.find(function(x) { return String(x.id) === String(a.orderId); });
+          if (o) {
+            fbSet('orders/' + a.orderId + '/status', a.newStatus, function() {
+              o.status = a.newStatus;
+              renderOrders();
+              renderCabinet();
+            });
+          }
+        }
+      }
+
+      arr[idx].undone = !arr[idx].undone;
+      const objOut = {};
+      arr.forEach(function(x) { objOut[x.id] = x; });
+      fbSet('actions', objOut, function() {
+        renderTrash();
+      });
+    });
   }
 
   window.addEventListener('DOMContentLoaded', function() {
     initMyId();
     loadAll();
+
+    const savedRole = storageGet(ROLE_KEY);
+    if (savedRole === 'creator') {
+      isCreator = true;
+      isAdmin = true;
+      document.getElementById('ordersBtn').classList.add('visible');
+      document.getElementById('loginBtn').textContent = 'Выйти';
+      document.getElementById('navTrashBtn').classList.add('visible');
+    } else if (savedRole === 'admin') {
+      isAdmin = true;
+      isCreator = false;
+      document.getElementById('ordersBtn').classList.add('visible');
+      document.getElementById('loginBtn').textContent = 'Выйти';
+    }
 
     document.getElementById('balanceOval').onclick = showBalanceInfo;
     document.getElementById('loginBtn').onclick = function() {
